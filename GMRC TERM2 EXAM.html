@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMRC Grade 2 Interactive Reviewer & Quiz (Aralin 16–18)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Quicksand para sa malinaw at friendly na font para sa Grade 2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom animations and friendly styling */
+        @keyframes bounceIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.4s ease-out forwards;
+        }
+        .option-btn {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50 min-h-screen text-slate-800 antialiased pb-16">
+
+    <!-- Sticky Top Progress & Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-amber-300">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+                        🌟
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-lg sm:text-xl md:text-2xl text-indigo-900 leading-tight">
+                            GMRC Grade 2 Interactive Reviewer & Quiz
+                        </h1>
+                        <p class="text-xs sm:text-sm font-bold text-amber-600">
+                            Aralin 16, Hand-out, Aralin 17, at Aralin 18
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher (Mag-aral / Pagsusulit) -->
+                <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl self-start md:self-auto">
+                    <button id="tab-reviewer" onclick="switchMode('reviewer')" class="px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700">
+                        📖 <span>Reviewer</span>
+                    </button>
+                    <button id="tab-quiz" onclick="switchMode('quiz')" class="px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                        ✏️ <span>Pagsusulit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar (Visible in Quiz Mode) -->
+            <div id="progress-container" class="mt-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-1">
+                    <span id="progress-label" class="text-indigo-700">Nasagutan: 0 / 72</span>
+                    <span id="progress-percent" class="text-emerald-600">0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-6">
+
+        <!-- Student Info & Lesson Filter Card -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <!-- Student Name Input -->
+                <div>
+                    <label for="student-name" class="block text-sm font-extrabold text-indigo-900 mb-1.5">
+                        👧👦 Pangalan ng Mag-aaral:
+                    </label>
+                    <input type="text" id="student-name" placeholder="Ilagay ang iyong pangalan dito..." 
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-bold text-base sm:text-lg text-slate-800 bg-indigo-50/30 transition">
+                </div>
+
+                <!-- Lesson Filter Pills -->
+                <div>
+                    <span class="block text-sm font-extrabold text-indigo-900 mb-1.5">
+                        📚 Pumili ng Aralin:
+                    </span>
+                    <div class="flex flex-wrap gap-2" id="filter-buttons">
+                        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition">
+                            Lahat (72)
+                        </button>
+                        <button onclick="setFilter('aralin16')" data-filter="aralin16" class="filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-800 hover:bg-sky-200 transition">
+                            Aralin 16 (19)
+                        </button>
+                        <button onclick="setFilter('handout')" data-filter="handout" class="filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-purple-100 text-purple-800 hover:bg-purple-200 transition">
+                            Hand-out (19)
+                        </button>
+                        <button onclick="setFilter('aralin17')" data-filter="aralin17" class="filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">
+                            Aralin 17 (19)
+                        </button>
+                        <button onclick="setFilter('aralin18')" data-filter="aralin18" class="filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                            Aralin 18 (15)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Custom Alert/Notification Banner (Replaces alert()) -->
+        <div id="custom-alert" class="hidden mb-6 rounded-2xl p-4 bg-amber-100 border-2 border-amber-400 text-amber-900 font-bold flex items-center justify-between gap-3 shadow-sm animate-bounce-in">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">💡</span>
+                <p id="custom-alert-text" class="text-sm sm:text-base"></p>
+            </div>
+            <button onclick="hideAlert()" class="px-3 py-1 bg-amber-200 hover:bg-amber-300 rounded-xl text-sm font-extrabold">
+                Isara
+            </button>
+        </div>
+
+        <!-- ==================== REVIEWER VIEW ==================== -->
+        <section id="reviewer-view" class="hidden space-y-6">
+            <div class="bg-indigo-600 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl">📖 Gabay sa Pag-aaral (Reviewer)</h2>
+                    <p class="text-indigo-100 text-sm sm:text-base mt-1">Basahin at unawain ang mahahalagang aral bago sagutan ang pagsusulit!</p>
+                </div>
+                <button onclick="switchMode('quiz')" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold rounded-2xl shadow-md transition shrink-0 text-sm sm:text-base">
+                    Handa na Ako! Mag-Quiz Na ✏️
+                </button>
+            </div>
+
+            <!-- Reviewer Cards Container -->
+            <div id="reviewer-cards" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== QUIZ VIEW ==================== -->
+        <section id="quiz-view" class="space-y-8">
+            
+            <!-- Score Result Dashboard (Hidden until checked) -->
+            <div id="score-dashboard" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-400 animate-bounce-in">
+                <div class="text-center max-w-2xl mx-auto">
+                    <div id="result-badge" class="inline-block text-5xl sm:text-6xl mb-2">🏆</div>
+                    <h2 id="result-greeting" class="font-display font-extrabold text-2xl sm:text-3xl text-indigo-900">
+                        Magaling!
+                    </h2>
+                    <p id="result-message" class="text-slate-600 font-bold text-base sm:text-lg mt-1">
+                        Narito ang iyong nakuha sa pagsusulit:
+                    </p>
+
+                    <!-- Big Score Display -->
+                    <div class="my-5 inline-flex items-center gap-4 bg-gradient-to-r from-emerald-50 to-sky-50 px-8 py-4 rounded-3xl border-2 border-emerald-200">
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Kabuuang Iskor</span>
+                            <span id="total-score-text" class="font-display font-black text-4xl sm:text-5xl text-emerald-600">0 / 72</span>
+                        </div>
+                        <div class="h-12 w-0.5 bg-slate-200"></div>
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Porsyento</span>
+                            <span id="total-percent-text" class="font-display font-black text-3xl sm:text-4xl text-indigo-600">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Per-Lesson Score Breakdown -->
+                    <div id="breakdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left mt-4">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <button onclick="resetQuiz()" class="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold rounded-2xl shadow-md transition flex items-center gap-2">
+                            🔄 Ulitin ang Pagsusulit (Reset)
+                        </button>
+                        <button onclick="scrollToFirstMistake()" id="btn-first-mistake" class="hidden px-6 py-3 bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold rounded-2xl transition flex items-center gap-2">
+                            🔍 Tingnan ang mga Mali
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Quiz Sections Container -->
+            <div id="quiz-sections-container" class="space-y-8"></div>
+
+            <!-- Bottom Action Buttons -->
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-indigo-100 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="checkQuiz()" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-lg sm:text-xl rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+                    ✅ Iwasto ang Pagsusulit (Check Answers)
+                </button>
+                <button onclick="resetQuiz()" class="w-full sm:w-auto px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base sm:text-lg rounded-2xl transition flex items-center justify-center gap-2">
+                    🔄 Ulitin ang Pagsusulit (Reset)
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. DATA DEFINITIONS (REVIEWERS & QUESTIONS)
+        // ==========================================
+
+        // SVG Icons para sa Pagtapat-tapatin (Mga Simbolo ng Relihiyon)
+        const symbolSVGs = {
+            krus: `<svg class="w-9 h-9 text-amber-600 inline-block" viewBox="0 0 64 64" fill="currentColor" aria-label="Krus">
+                    <rect x="27" y="6" width="10" height="52" rx="2"/>
+                    <rect x="14" y="19" width="36" height="10" rx="2"/>
+                   </svg>`,
+            islam: `<svg class="w-9 h-9 text-emerald-600 inline-block" viewBox="0 0 64 64" fill="currentColor" aria-label="Buwan at Tala">
+                    <path d="M36 10a22 22 0 1 0 16.5 36.5A18 18 0 1 1 36 10z"/>
+                    <polygon points="48,18 50.2,23.5 56,24 51.5,27.8 53,33.5 48,30.3 43,33.5 44.5,27.8 40,24 45.8,23.5"/>
+                   </svg>`,
+            hindu: `<div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 font-bold text-2xl flex items-center justify-center inline-flex" aria-label="Om o Aum">ॐ</div>`,
+            hudaismo: `<svg class="w-9 h-9 text-blue-600 inline-block" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" aria-label="Star of David">
+                    <polygon points="32,8 53,45 11,45"/>
+                    <polygon points="32,56 53,19 11,19"/>
+                   </svg>`,
+            budismo: `<svg class="w-9 h-9 text-amber-500 inline-block" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-label="Dharma Wheel">
+                    <circle cx="32" cy="32" r="19"/>
+                    <circle cx="32" cy="32" r="5"/>
+                    <line x1="32" y1="6" x2="32" y2="58"/>
+                    <line x1="6" y1="32" x2="58" y2="32"/>
+                    <line x1="13.6" y1="13.6" x2="50.4" y2="50.4"/>
+                    <line x1="50.4" y1="13.6" x2="13.6" y2="50.4"/>
+                   </svg>`
+        };
+
+        const matchingChoices = [
+            { id: 'C', label: 'Krus', svg: symbolSVGs.krus },
+            { id: 'A', label: 'Buwan at tala (Crescent Moon and Star)', svg: symbolSVGs.islam },
+            { id: 'E', label: 'ॐ (Om o Aum)', svg: symbolSVGs.hindu },
+            { id: 'B', label: 'Star of David (Bituin ni David)', svg: symbolSVGs.hudaismo },
+            { id: 'D', label: 'Dharma Wheel (Gulong ng Dharma)', svg: symbolSVGs.budismo }
+        ];
+
+        // Reviewer Notes Data
+        const reviewerData = [
+            {
+                id: 'aralin16',
+                badge: 'Aralin 16',
+                color: 'sky',
+                title: 'Iginagalang Natin ang Paniniwala ng Ibang Tao',
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                            <h4 class="font-extrabold text-sky-900 text-base mb-2">📌 Mahahalagang Konsepto</h4>
+                            <ul class="space-y-2 text-sm sm:text-base text-slate-700 list-disc pl-5">
+                                <li><strong>Limang Pangunahing Relihiyon:</strong> Budismo, Kristiyanismo, Hinduismo, Islam, at Hudaismo.</li>
+                                <li><strong>Pagkakaiba-iba:</strong> Ang mga tao ay may iba-ibang kakayahan, pagkamamamayan, kultura, at paniniwala.</li>
+                                <li><strong>Paggalang:</strong> Pagpapahalaga, pagtanggap, at pag-unawa sa iba nang may kabutihan at dignidad.</li>
+                                <li><strong>Kahalagahan:</strong> Nagkakaroon ng mabuting ugnayan, kapayapaan, at pagkakaisa sa komunidad.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-sky-200">
+                            <h4 class="font-extrabold text-sky-900 text-base mb-2">🤝 6 na Paraan ng Paggalang</h4>
+                            <ol class="space-y-1.5 text-sm sm:text-base text-slate-700 list-decimal pl-5">
+                                <li>Maging bukas ang isip sa ideya at paniniwala ng iba.</li>
+                                <li>Bigyang-dangal ang mga simbolo ng pananampalataya (huwag paglaruan).</li>
+                                <li>Igalang ang pook-dasalan (maghubad ng sapatos sa Islam/Budismo; magsuot ng angkop na damit sa simbahan; huwag mag-ingay).</li>
+                                <li>Basahin at sundin ang mga paskil at babala (hal. <em>Bawal Kumuha ng Larawan</em>).</li>
+                                <li>Pahalagahan ang kaugalian sa pagdarasal (Budismo: tahimik na nakaupo at nakapikit; Islam: gumagamit ng <em>prayer mat</em>; Kristiyano/Hudyo: tahimik o umaawit).</li>
+                                <li>Ipagdiwang ang pagkakaiba at alamin ang pagkakatulad (kabutihan, awa, paggalang sa kalikasan).</li>
+                            </ol>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'handout',
+                badge: 'Hand-out',
+                color: 'purple',
+                title: 'Ang Limang Pangunahing Relihiyon',
+                content: `
+                    <p class="text-sm sm:text-base text-slate-700 mb-3 bg-purple-50 p-3 rounded-xl border border-purple-200">
+                        <strong>Relihiyon:</strong> Sistema ng mga paniniwala, pananampalataya, at pagsamba sa Diyos o banal na kapangyarihan.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="flex items-center gap-2 mb-1">${symbolSVGs.krus} <strong class="text-lg text-amber-900">1. Kristiyanismo</strong></div>
+                            <p class="text-sm text-slate-700">Monoteistiko; nakabatay kay <strong>Hesukristo</strong>. Tagasunod: <strong>Kristiyano</strong>. Aklat: <strong>Banal na Biblia</strong>. Simbolo: <strong>Krus</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="flex items-center gap-2 mb-1">${symbolSVGs.islam} <strong class="text-lg text-emerald-900">2. Islam</strong></div>
+                            <p class="text-sm text-slate-700">Naniniwala kay <strong>Allah</strong>. Tagasunod: <strong>Muslim</strong>. Aklat: <strong>Qur’an</strong>. Dalanginan: <strong>Mosque</strong>. Simbolo: <strong>Buwan at Tala</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-yellow-50 border border-yellow-200">
+                            <div class="flex items-center gap-2 mb-1">${symbolSVGs.budismo} <strong class="text-lg text-yellow-900">3. Budismo</strong></div>
+                            <p class="text-sm text-slate-700">Mula sa <strong>India</strong>; aral ni <strong>Siddhartha Gautama (Buddha)</strong>. Kapayapaan at paggawa ng mabuti. Simbolo: <strong>Dharma Wheel</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+                            <div class="flex items-center gap-2 mb-1">${symbolSVGs.hindu} <strong class="text-lg text-orange-900">4. Hinduismo</strong></div>
+                            <p class="text-sm text-slate-700">Isa sa pinakamatandang relihiyon mula sa <strong>India</strong>. Simbolo: <strong>ॐ (Om o Aum)</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+                            <div class="flex items-center gap-2 mb-1">${symbolSVGs.hudaismo} <strong class="text-lg text-blue-900">5. Hudaismo</strong></div>
+                            <p class="text-sm text-slate-700">Mula sa mga <strong>sinaunang Hebreo</strong>. Diyos: <strong>Yahweh</strong>. Tagasunod: <strong>Hudyo</strong>. Simbolo: <strong>Star of David</strong>.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'aralin17',
+                badge: 'Aralin 17',
+                color: 'emerald',
+                title: 'Tayo ay May Malasakit sa Paligid (Mapagmalasakit)',
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                            <h4 class="font-extrabold text-emerald-900 text-base mb-2">🌍 Kapaligiran at Dalawang Uri ng Basura</h4>
+                            <ul class="space-y-2 text-sm sm:text-base text-slate-700 list-disc pl-5">
+                                <li><strong>Kapaligiran:</strong> Binubuo ng lupa, tubig, hangin, mga hayop, at mga tao.</li>
+                                <li><strong>Biodegradable (Nabubulok):</strong> Tuyong dahon, sanga, dumi ng hayop, tirang pagkain (nagiging pataba sa lupa).</li>
+                                <li><strong>Nonbiodegradable (Hindi Nabubulok):</strong> Plastik, lata, basag na bote, lumang gulong (nakapipinsala sa kalikasan at hayop sa dagat).</li>
+                                <li><strong>Malasakit:</strong> Pagkakaroon ng pakialam, pagpapahalaga, at pagprotekta sa lahat ng nilikha.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+                            <h4 class="font-extrabold text-emerald-900 text-base mb-2">🌱 Pangangalaga sa Daigdig</h4>
+                            <ul class="space-y-2 text-sm sm:text-base text-slate-700 list-disc pl-5">
+                                <li><strong>Sa Lupa:</strong> Itago ang maliit na basura sa bulsa kung walang basurahan; magwalis; magtanim ng puno at halaman.</li>
+                                <li><strong>Sa Hangin:</strong> Maglakad o magbisikleta; <strong>huwag magsunog ng basura</strong> (nakasisira ito sa <em>ozone layer</em>); gamitin ang magkabilang panig ng papel.</li>
+                                <li><strong>Sa Tubig:</strong> Gumamit ng baso kapag nagsesepilyo; ipagbigay-alam agad kung may sirang gripo; bawasan ang paggamit ng plastik.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'aralin18',
+                badge: 'Aralin 18',
+                color: 'amber',
+                title: "Tinutulungan Natin ang Isa't Isa (Matulungin)",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                            <h4 class="font-extrabold text-amber-900 text-base mb-2">🏡 Ano ang Bayanihan?</h4>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                Ang <strong>Bayanihan</strong> ay ang pagkakaisa at pagtutulungan ng mga tao (tulad ng pagbubuhat ng bahay na gawa sa <strong>kahoy, kawayan, at pawid</strong>) nang <strong>walang hinihinging bayad</strong>. Galing ito sa salitang <strong>bayani</strong>.
+                            </p>
+                            <p class="mt-3 text-sm sm:text-base font-bold text-amber-800 bg-amber-100 p-3 rounded-xl">
+                                ✨ Mahalagang Aral: Kahit bata pa at maliliit ang mga kamay, ang munting tulong ay nakapagbibigay ng malaking pagbabago!
+                            </p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-amber-200">
+                            <h4 class="font-extrabold text-amber-900 text-base mb-2">💛 Apat na Paraan ng Pagtulong</h4>
+                            <ol class="space-y-1.5 text-sm sm:text-base text-slate-700 list-decimal pl-5">
+                                <li><strong>Tumulong sa tahanan:</strong> Pagpupunas ng mesa, pagdidilig ng halaman, pag-aalaga sa kapatid upang makapagpahinga ang mga magulang.</li>
+                                <li><strong>Tumulong sa kapitbahay:</strong> Kaibiganin ang bagong lipat, bigyan ng pagkain ang nangangailangan, bisitahin ang nakatatanda.</li>
+                                <li><strong>Gumawa ng kabutihan:</strong> Akayin ang matanda sa pagtawid, bitbitin ang gamit ng guro, isali ang mahiyaing kaklase.</li>
+                                <li><strong>Tumulong sa komunidad:</strong> Maglinis ng palaruan/plaza, magtanim ng puno, tumulong sa biktima ng kalamidad.</li>
+                            </ol>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // Complete 72-Item Quiz Data
+        const quizSections = [
+            {
+                id: 'aralin16',
+                title: 'SEKSYON 1: PAGSUSULIT SA ARALIN 16',
+                subtitle: 'Iginagalang Natin ang Paniniwala ng Ibang Tao (19 Puntos)',
+                themeColor: 'sky',
+                icon: '🕊️',
+                parts: [
+                    {
+                        partTitle: 'I. Tama o Mali',
+                        instruction: 'Panuto: Pindutin ang Tama kung wasto ang isinasaad ng pangungusap at Mali kung hindi.',
+                        type: 'tf',
+                        questions: [
+                            { id: 'a16_1_1', text: '1. Dapat nating igalang ang lahat ng tao kahit iba ang kanilang relihiyon o paniniwala.', answer: 'Tama' },
+                            { id: 'a16_1_2', text: '2. Maaaring paglaruan ang mga sagradong simbolo ng ibang relihiyon.', answer: 'Mali' },
+                            { id: 'a16_1_3', text: '3. Ang mga nananampalataya sa Islam at Budismo ay naghuhubad ng sapatos bago pumasok sa kanilang pook-dasalan.', answer: 'Tama' },
+                            { id: 'a16_1_4', text: '4. Maaaring mag-ingay at maghabulan sa loob ng simbahan habang may nagdarasal.', answer: 'Mali' },
+                            { id: 'a16_1_5', text: '5. Mahalagang basahin at sundin ang mga paskil at babala sa mga pook-dasalan.', answer: 'Tama' },
+                            { id: 'a16_1_6', text: '6. Ang pagtawa sa paraan ng pagdarasal ng ibang tao ay nagpapakita ng paggalang.', answer: 'Mali' },
+                            { id: 'a16_1_7', text: '7. Ang Budismo, Kristiyanismo, Hinduismo, Islam, at Hudaismo ang limang pangunahing relihiyon.', answer: 'Tama' },
+                            { id: 'a16_1_8', text: '8. Itinuturo ng iba-ibang relihiyon ang kabutihan, awa, at paggalang sa kalikasan.', answer: 'Tama' }
+                        ]
+                    },
+                    {
+                        partTitle: 'II. Pagkilala (Multiple Choice)',
+                        instruction: 'Panuto: Basahin nang mabuti ang bawat tanong. Piliin ang titik ng tamang sagot.',
+                        type: 'mc',
+                        questions: [
+                            {
+                                id: 'a16_2_1',
+                                text: '1. Ano ang tawag sa pagpapahalaga at pagtanggap sa iba nang may kabutihan kahit magkaiba ang ating paniniwala?',
+                                options: [
+                                    { key: 'A', label: 'A. Pagkakaiba-iba' },
+                                    { key: 'B', label: 'B. Paggalang' },
+                                    { key: 'C', label: 'C. Pagsisilbi' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a16_2_2',
+                                text: '2. Alin sa mga sumusunod ang HINDI kabilang sa limang pangunahing relihiyon sa aralin?',
+                                options: [
+                                    { key: 'A', label: 'A. Budismo' },
+                                    { key: 'B', label: 'B. Islam' },
+                                    { key: 'C', label: 'C. Katutubo' }
+                                ],
+                                answer: 'C'
+                            },
+                            {
+                                id: 'a16_2_3',
+                                text: '3. Ano ang ginagamit ng mga Muslim kapag sila ay lumuluhod at nagdarasal?',
+                                options: [
+                                    { key: 'A', label: 'A. Prayer mat (maliit na banig)' },
+                                    { key: 'B', label: 'B. Kandila' },
+                                    { key: 'C', label: 'C. Banal na aklat' }
+                                ],
+                                answer: 'A'
+                            },
+                            {
+                                id: 'a16_2_4',
+                                text: '4. Paano ipinapakita ng mga tagasunod ng Budismo ang kanilang pagninilay?',
+                                options: [
+                                    { key: 'A', label: 'A. Pakantang pagsambit ng dasal' },
+                                    { key: 'B', label: 'B. Tahimik na pag-upo at pagpikit' },
+                                    { key: 'C', label: 'C. Pag-awit nang malakas' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a16_2_5',
+                                text: '5. Nakita mo ang paskil na "Bawal Kumuha ng Larawan" sa loob ng isang pook-dasalan. Ano ang dapat mong gawin?',
+                                options: [
+                                    { key: 'A', label: 'A. Kumuha ng litrato nang palihim.' },
+                                    { key: 'B', label: 'B. Sundin ang babala at itago ang kamera o telepono.' },
+                                    { key: 'C', label: 'C. Magtanong kung bakit bawal at kumuha pa rin ng litrato.' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a16_2_6',
+                                text: '6. Ano ang magandang dulot ng paggalang sa paniniwala ng bawat isa sa komunidad?',
+                                options: [
+                                    { key: 'A', label: 'A. Nagkakaroon ng away at hindi pagkakaunawaan.' },
+                                    { key: 'B', label: 'B. Nagkakaroon ng kapayapaan at pagkakaisa.' },
+                                    { key: 'C', label: 'C. Natatakot ang mga tao na magdasal.' }
+                                ],
+                                answer: 'B'
+                            }
+                        ]
+                    },
+                    {
+                        partTitle: 'III. Sitwasyon (Tsek ✓ o Ekis ✕)',
+                        instruction: 'Panuto: Piliin ang Tsek (✓) kung ang kilos ay nagpapakita ng paggalang sa paniniwala ng iba, at Ekis (✕) kung hindi.',
+                        type: 'check_cross',
+                        questions: [
+                            { id: 'a16_3_1', text: '1. Nagsusuot si Ana ng maayos at angkop na damit kapag pumapasok sa simbahan.', answer: '✓' },
+                            { id: 'a16_3_2', text: '2. Tahimik na naghihintay si Marco habang nagdarasal ang kanyang kaibigang Muslim sa prayer mat.', answer: '✓' },
+                            { id: 'a16_3_3', text: '3. Nagdala ng pagkain at inumin si Ben sa loob ng pook-dasalan kahit may nakapaskil na bawal ito.', answer: '✕' },
+                            { id: 'a16_3_4', text: '4. Nakikinig nang may bukas na isip si Carla sa kuwento ng kanyang kaklase tungkol sa kanilang kaugalian sa relihiyon.', answer: '✓' },
+                            { id: 'a16_3_5', text: '5. Pinagtawanan ni Lito ang altar sa bahay ng kanyang kapitbahay.', answer: '✕' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'handout',
+                title: 'SEKSYON 2: PAGSUSULIT SA HAND-OUT',
+                subtitle: 'Ang Limang Pangunahing Relihiyon at Kanilang Simbolo (19 Puntos)',
+                themeColor: 'purple',
+                icon: '🕌',
+                parts: [
+                    {
+                        partTitle: 'I. Tama o Mali',
+                        instruction: 'Panuto: Pindutin ang Tama kung wasto ang pangungusap batay sa binasa at Mali kung hindi.',
+                        type: 'tf',
+                        questions: [
+                            { id: 'ho_1_1', text: '1. Ang relihiyon ay nagsisilbing gabay sa tao upang mamuhay nang may kabutihan, pagmamahal, at paggalang sa kapuwa.', answer: 'Tama' },
+                            { id: 'ho_1_2', text: '2. Ang Kristiyanismo ay nakabatay sa buhay at mga turo ni Siddhartha Gautama.', answer: 'Mali' },
+                            { id: 'ho_1_3', text: '3. Mosque ang tawag sa bahay dalanginan ng mga Muslim.', answer: 'Tama' },
+                            { id: 'ho_1_4', text: '4. Ang Budismo at Hinduismo ay parehong nagmula sa bansang India.', answer: 'Tama' },
+                            { id: 'ho_1_5', text: '5. Ang monoteistiko ay nangangahulugang naniniwala sa maraming diyos.', answer: 'Mali' },
+                            { id: 'ho_1_6', text: '6. Yahweh ang tawag sa iisang Diyos na pinaniniwalaan sa Hudaismo.', answer: 'Tama' },
+                            { id: 'ho_1_7', text: '7. Ang Banal na Biblia ang banal na aklat ng mga Muslim.', answer: 'Mali' },
+                            { id: 'ho_1_8', text: '8. Hudyo (Jewish people) ang tawag sa mga tagasunod ng Hudaismo.', answer: 'Tama' }
+                        ]
+                    },
+                    {
+                        partTitle: 'II. Pagkilala (Multiple Choice)',
+                        instruction: 'Panuto: Basahin nang mabuti ang bawat tanong. Piliin ang titik ng tamang sagot.',
+                        type: 'mc',
+                        questions: [
+                            {
+                                id: 'ho_2_1',
+                                text: '1. Ano ang tawag sa mga taong naniniwala at sumusunod sa mga aral ni Hesukristo?',
+                                options: [
+                                    { key: 'A', label: 'A. Muslim' },
+                                    { key: 'B', label: 'B. Kristiyano' },
+                                    { key: 'C', label: 'C. Hudyo' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'ho_2_2',
+                                text: '2. Sino ang nagtatag ng Budismo na mas kilala rin bilang Buddha?',
+                                options: [
+                                    { key: 'A', label: 'A. Siddhartha Gautama' },
+                                    { key: 'B', label: 'B. Allah' },
+                                    { key: 'C', label: 'C. Hesukristo' }
+                                ],
+                                answer: 'A'
+                            },
+                            {
+                                id: 'ho_2_3',
+                                text: '3. Ano ang tawag sa banal na aklat ng mga Muslim na naglalaman ng mga salita ng Allah?',
+                                options: [
+                                    { key: 'A', label: 'A. Banal na Biblia' },
+                                    { key: 'B', label: 'B. Qur’an' },
+                                    { key: 'C', label: 'C. Dharma' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'ho_2_4',
+                                text: '4. Aling relihiyon ang may paniniwala sa iisang Diyos na tinatawag na Allah?',
+                                options: [
+                                    { key: 'A', label: 'A. Kristiyanismo' },
+                                    { key: 'B', label: 'B. Hudaismo' },
+                                    { key: 'C', label: 'C. Islam' }
+                                ],
+                                answer: 'C'
+                            },
+                            {
+                                id: 'ho_2_5',
+                                text: '5. Mula saan nagmula ang relihiyong Hudaismo?',
+                                options: [
+                                    { key: 'A', label: 'A. Mga sinaunang Hebreo' },
+                                    { key: 'B', label: 'B. Bansang India' },
+                                    { key: 'C', label: 'C. Bansang Pilipinas' }
+                                ],
+                                answer: 'A'
+                            },
+                            {
+                                id: 'ho_2_6',
+                                text: '6. Alin sa mga sumusunod ang itinuturo ng relihiyong Budismo?',
+                                options: [
+                                    { key: 'A', label: 'A. Pagkakaroon ng kapayapaan sa sarili at paggawa ng mabuti' },
+                                    { key: 'B', label: 'B. Pagsamba sa maraming diyos' },
+                                    { key: 'C', label: 'C. Pagbabasa ng Banal na Biblia' }
+                                ],
+                                answer: 'A'
+                            }
+                        ]
+                    },
+                    {
+                        partTitle: 'III. Pagtapat-tapatin (Mga Simbolo ng Relihiyon)',
+                        instruction: 'Panuto: Piliin ang tamang simbolo na katapat ng bawat relihiyon.',
+                        type: 'matching',
+                        questions: [
+                            { id: 'ho_3_1', text: '1. Kristiyanismo', answer: 'C' },
+                            { id: 'ho_3_2', text: '2. Islam', answer: 'A' },
+                            { id: 'ho_3_3', text: '3. Hinduismo', answer: 'E' },
+                            { id: 'ho_3_4', text: '4. Hudaismo', answer: 'B' },
+                            { id: 'ho_3_5', text: '5. Budismo', answer: 'D' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'aralin17',
+                title: 'SEKSYON 3: PAGSUSULIT SA ARALIN 17',
+                subtitle: 'Tayo ay May Malasakit sa Paligid (19 Puntos)',
+                themeColor: 'emerald',
+                icon: '🌱',
+                parts: [
+                    {
+                        partTitle: 'I. Tama o Mali',
+                        instruction: 'Panuto: Pindutin ang Tama kung wasto ang isinasaad ng pangungusap at Mali kung hindi.',
+                        type: 'tf',
+                        questions: [
+                            { id: 'a17_1_1', text: '1. Ang kapaligiran ay binubuo ng lupa, tubig, hangin, mga hayop, at mga tao.', answer: 'Tama' },
+                            { id: 'a17_1_2', text: '2. Nakatutulong sa kalusugan ng tao ang paglanghap ng maruming hangin.', answer: 'Mali' },
+                            { id: 'a17_1_3', text: '3. Ang mga biodegradable na basura tulad ng tirang pagkain at dahon ay maaaring gawing pataba sa lupa.', answer: 'Tama' },
+                            { id: 'a17_1_4', text: '4. Mabuting sunugin ang mga plastik na basura upang mawala ang kalat sa bakuran.', answer: 'Mali' },
+                            { id: 'a17_1_5', text: '5. Ang ozone layer ang nagpoprotekta sa atin mula sa mapanganib na sikat ng araw.', answer: 'Tama' },
+                            { id: 'a17_1_6', text: '6. Dapat hayaang nakabukas ang gripo habang nagsesepilyo ng ngipin.', answer: 'Mali' },
+                            { id: 'a17_1_7', text: '7. Ang paggamit ng magkabilang panig ng papel ay nakatutulong upang mabawasan ang pagpuputol ng mga puno.', answer: 'Tama' },
+                            { id: 'a17_1_8', text: '8. Kahit bata pa ay marami nang magagawa upang maprotektahan ang kapaligiran.', answer: 'Tama' }
+                        ]
+                    },
+                    {
+                        partTitle: 'II. Pagkilala (Multiple Choice)',
+                        instruction: 'Panuto: Basahin nang mabuti ang bawat tanong. Piliin ang titik ng tamang sagot.',
+                        type: 'mc',
+                        questions: [
+                            {
+                                id: 'a17_2_1',
+                                text: '1. Ano ang tawag sa mga materyal na natural na nabubulok at pinatataba ang lupa?',
+                                options: [
+                                    { key: 'A', label: 'A. Nonbiodegradable' },
+                                    { key: 'B', label: 'B. Biodegradable' },
+                                    { key: 'C', label: 'C. Ozone layer' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a17_2_2',
+                                text: '2. Alin sa mga sumusunod ang halimbawa ng nonbiodegradable o hindi nabubulok na materyal?',
+                                options: [
+                                    { key: 'A', label: 'A. Tirang pagkain at tuyong dahon' },
+                                    { key: 'B', label: 'B. Dumi ng hayop at sanga ng halaman' },
+                                    { key: 'C', label: 'C. Plastik, lata, at lumang gulong' }
+                                ],
+                                answer: 'C'
+                            },
+                            {
+                                id: 'a17_2_3',
+                                text: '3. Ano ang tawag sa pagkakaroon ng pakialam, pagpapahalaga, at pagprotekta sa mga tao, hayop, halaman, at kapaligiran?',
+                                options: [
+                                    { key: 'A', label: 'A. Polusyon' },
+                                    { key: 'B', label: 'B. Malasakit' },
+                                    { key: 'C', label: 'C. Pagsusunog' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a17_2_4',
+                                text: '4. Alin sa mga sumusunod ang nagpapakita ng pangangalaga sa HANGIN?',
+                                options: [
+                                    { key: 'A', label: 'A. Pagsusunog ng mga tuyong dahon at plastik' },
+                                    { key: 'B', label: 'B. Paglalakad o pagbibisikleta sa malalapit na pupuntahan' },
+                                    { key: 'C', label: 'C. Pagtatapon ng basura sa ilog' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a17_2_5',
+                                text: '5. Nakita mong tumutulo ang sirang gripo sa inyong lababo. Ano ang dapat mong gawin?',
+                                options: [
+                                    { key: 'A', label: 'A. Pabayaan lamang itong tumulo.' },
+                                    { key: 'B', label: 'B. Paglaruan ang tumutulong tubig.' },
+                                    { key: 'C', label: 'C. Sabihin agad sa mga magulang upang maipaayos ito.' }
+                                ],
+                                answer: 'C'
+                            },
+                            {
+                                id: 'a17_2_6',
+                                text: '6. Bakit dapat nating bawasan ang paggamit ng plastik?',
+                                options: [
+                                    { key: 'A', label: 'A. Dahil nagiging pataba ito sa lupa' },
+                                    { key: 'B', label: 'B. Dahil napupunta ito sa karagatan at nakamamatay ng mga hayop sa dagat' },
+                                    { key: 'C', label: 'C. Dahil madali itong matunaw sa tubig' }
+                                ],
+                                answer: 'B'
+                            }
+                        ]
+                    },
+                    {
+                        partTitle: 'III. Pag-uuri (Nabubulok [N] o Hindi Nabubulok [HN])',
+                        instruction: 'Panuto: Piliin ang N kung ang bagay ay Nabubulok (biodegradable) at HN kung Hindi Nabubulok (nonbiodegradable).',
+                        type: 'classify',
+                        questions: [
+                            { id: 'a17_3_1', text: '1. Balat ng saging at tirang pagkain', answer: 'N' },
+                            { id: 'a17_3_2', text: '2. Basag na bote at plastik na bag', answer: 'HN' },
+                            { id: 'a17_3_3', text: '3. Tuyong dahon at sanga ng halaman', answer: 'N' },
+                            { id: 'a17_3_4', text: '4. Lata ng softdrinks', answer: 'HN' },
+                            { id: 'a17_3_5', text: '5. Lumang gulong ng sasakyan', answer: 'HN' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'aralin18',
+                title: 'SEKSYON 4: PAGSUSULIT SA ARALIN 18',
+                subtitle: "Tinutulungan Natin ang Isa't Isa (15 Puntos)",
+                themeColor: 'amber',
+                icon: '🤝',
+                parts: [
+                    {
+                        partTitle: 'I. Pagkilala (Multiple Choice)',
+                        instruction: 'Panuto: Basahin nang mabuti ang bawat tanong. Piliin ang titik ng tamang sagot.',
+                        type: 'mc',
+                        questions: [
+                            {
+                                id: 'a18_1_1',
+                                text: '1. Ano ang tawag sa pagkakaisa at pagtutulungan ng mga tao sa pagbubuhat at paglilipat ng bahay nang walang hinihinging bayad?',
+                                options: [
+                                    { key: 'A', label: 'A. Paligsahan' },
+                                    { key: 'B', label: 'B. Bayanihan' },
+                                    { key: 'C', label: 'C. Pista' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a18_1_2',
+                                text: '2. Sa anong salita nagmula ang salitang bayanihan?',
+                                options: [
+                                    { key: 'A', label: 'A. Bayani' },
+                                    { key: 'B', label: 'B. Bahay' },
+                                    { key: 'C', label: 'C. Bayan' }
+                                ],
+                                answer: 'A'
+                            },
+                            {
+                                id: 'a18_1_3',
+                                text: '3. Ano-ano ang karaniwang gamit sa paggawa ng bahay noong unang panahon kaya madali itong ilipat?',
+                                options: [
+                                    { key: 'A', label: 'A. Semento, bakal, at salamin' },
+                                    { key: 'B', label: 'B. Kahoy, kawayan, at pawid' },
+                                    { key: 'C', label: 'C. Plastik, yero, at bato' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a18_1_4',
+                                text: '4. Paano ka makatutulong sa iyong tahanan?',
+                                options: [
+                                    { key: 'A', label: 'A. Pagkakalat ng mga laruan sa sala' },
+                                    { key: 'B', label: 'B. Pagpupunas ng mesa at pagdidilig ng halaman' },
+                                    { key: 'C', label: 'C. Panonood ng TV buong araw' }
+                                ],
+                                answer: 'B'
+                            },
+                            {
+                                id: 'a18_1_5',
+                                text: '5. May bagong lipat na bata sa inyong lugar at wala pa siyang kakilala. Ano ang dapat mong gawin?',
+                                options: [
+                                    { key: 'A', label: 'A. Huwag siyang pansinin' },
+                                    { key: 'B', label: 'B. Pagtawanan siya' },
+                                    { key: 'C', label: 'C. Kaibiganin siya at anyayahang maglaro' }
+                                ],
+                                answer: 'C'
+                            },
+                            {
+                                id: 'a18_1_6',
+                                text: '6. Alin sa mga sumusunod ang nagpapakita ng pagtulong sa komunidad?',
+                                options: [
+                                    { key: 'A', label: 'A. Pagtatanim ng puno at paglilinis ng palaruan o plaza' },
+                                    { key: 'B', label: 'B. Pagtatapon ng basura sa daluyan ng tubig' },
+                                    { key: 'C', label: 'C. Pagsira sa mga halaman sa hardin' }
+                                ],
+                                answer: 'A'
+                            },
+                            {
+                                id: 'a18_1_7',
+                                text: '7. Bakit mahalagang tumulong sa mga gawaing-bahay?',
+                                options: [
+                                    { key: 'A', label: 'A. Upang humingi ng pera kay nanay at tatay' },
+                                    { key: 'B', label: 'B. Upang mabawasan ang gawain ng mga magulang at makapagpahinga sila' },
+                                    { key: 'C', label: 'C. Upang mapagod ang mga kapatid' }
+                                ],
+                                answer: 'B'
+                            }
+                        ]
+                    },
+                    {
+                        partTitle: 'II. Tama o Mali',
+                        instruction: 'Panuto: Pindutin ang Tama kung ang pangungusap ay nagpapakita ng pagiging matulungin, at Mali kung hindi.',
+                        type: 'tf',
+                        questions: [
+                            { id: 'a18_2_1', text: '1. Ang pag-akay sa matanda sa pagtawid sa kalsada ay isang mabuting gawain.', answer: 'Tama' },
+                            { id: 'a18_2_2', text: '2. Dapat nating isali sa ating grupo ang isang kaklaseng mahiyain.', answer: 'Tama' },
+                            { id: 'a18_2_3', text: '3. Ang pagbibitbit ng gamit ng guro papunta sa silid-aralan ay pagpapakita ng kabutihan.', answer: 'Tama' },
+                            { id: 'a18_2_4', text: '4. Hindi pa maaaring tumulong sa komunidad ang mga batang nasa ikalawang baitang dahil maliliit pa sila.', answer: 'Mali' },
+                            { id: 'a18_2_5', text: '5. Ang pagtulong sa mga naapektuhan ng kalamidad ay isang paraan ng pagiging responsableng mamamayan.', answer: 'Tama' },
+                            { id: 'a18_2_6', text: '6. Dapat humingi ng kapalit o bayad kapag tumulong sa kapitbahay.', answer: 'Mali' },
+                            { id: 'a18_2_7', text: '7. Ang munting kilos ng pagtulong ay maaaring magbigay ng malaking pagbabago sa buhay ng iba.', answer: 'Tama' },
+                            { id: 'a18_2_8', text: '8. Ang pagbisita sa nakatatandang kapitbahay ay nakatutulong upang hindi niya maramdaman na siya ay nag-iisa.', answer: 'Tama' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let userAnswers = {};
+        let isSubmitted = false;
+        let currentFilter = 'all';
+        let currentMode = 'quiz';
+
+        // ==========================================
+        // 3. RENDER FUNCTIONS
+        // ==========================================
+
+        // Render Reviewer Cards
+        function renderReviewer() {
+            const container = document.getElementById('reviewer-cards');
+            const colorMap = {
+                sky: 'border-sky-300 bg-white',
+                purple: 'border-purple-300 bg-white',
+                emerald: 'border-emerald-300 bg-white',
+                amber: 'border-amber-300 bg-white'
+            };
+            const badgeMap = {
+                sky: 'bg-sky-100 text-sky-800',
+                purple: 'bg-purple-100 text-purple-800',
+                emerald: 'bg-emerald-100 text-emerald-800',
+                amber: 'bg-amber-100 text-amber-800'
+            };
+
+            const filtered = currentFilter === 'all' 
+                ? reviewerData 
+                : reviewerData.filter(r => r.id === currentFilter);
+
+            container.innerHTML = filtered.map(item => `
+                <article class="rounded-3xl p-5 sm:p-6 shadow-md border-2 ${colorMap[item.color]} animate-bounce-in">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-xl font-extrabold text-xs sm:text-sm ${badgeMap[item.color]}">
+                            ${item.badge}
+                        </span>
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">
+                            ${item.title}
+                        </h3>
+                    </div>
+                    ${item.content}
+                </article>
+            `).join('');
+        }
+
+        // Render Quiz Sections
+        function renderQuiz() {
+            const container = document.getElementById('quiz-sections-container');
+            const headerBgMap = {
+                sky: 'from-sky-500 to-blue-600',
+                purple: 'from-purple-500 to-indigo-600',
+                emerald: 'from-emerald-500 to-teal-600',
+                amber: 'from-amber-500 to-orange-500'
+            };
+
+            const filteredSections = currentFilter === 'all'
+                ? quizSections
+                : quizSections.filter(s => s.id === currentFilter);
+
+            container.innerHTML = filteredSections.map(section => `
+                <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200 overflow-hidden" data-section="${section.id}">
+                    <!-- Section Header -->
+                    <div class="bg-gradient-to-r ${headerBgMap[section.themeColor]} p-5 sm:p-6 text-white">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl sm:text-4xl bg-white/20 p-2.5 rounded-2xl">${section.icon}</span>
+                            <div>
+                                <h2 class="font-display font-extrabold text-lg sm:text-2xl tracking-wide">${section.title}</h2>
+                                <p class="text-white/90 font-bold text-xs sm:text-base">${section.subtitle}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parts inside Section -->
+                    <div class="p-4 sm:p-6 space-y-8">
+                        ${section.parts.map(part => renderPart(part)).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            updateProgress();
+        }
+
+        function renderPart(part) {
+            return `
+                <div class="space-y-4">
+                    <div class="bg-slate-100/80 p-3.5 sm:p-4 rounded-2xl border-l-4 border-indigo-500">
+                        <h3 class="font-display font-extrabold text-base sm:text-lg text-indigo-950">${part.partTitle}</h3>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">${part.instruction}</p>
+                    </div>
+
+                    ${part.type === 'matching' ? renderMatchingReferenceBox() : ''}
+
+                    <div class="space-y-3.5">
+                        ${part.questions.map(q => renderQuestionCard(q, part.type)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Visual Legend Box for Hanay B Symbols in Hand-out Part III
+        function renderMatchingReferenceBox() {
+            return `
+                <div class="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-4">
+                    <p class="text-xs sm:text-sm font-extrabold text-purple-900 mb-3">📌 Hanay B (Mga Pagpipiliang Simbolo):</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        ${matchingChoices.map(c => `
+                            <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-purple-200 shadow-xs">
+                                <span class="w-7 h-7 rounded-lg bg-purple-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">${c.id}</span>
+                                <div class="shrink-0">${c.svg}</div>
+                                <span class="text-xs sm:text-sm font-bold text-slate-700 leading-tight">${c.label}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuestionCard(q, type) {
+            const selected = userAnswers[q.id];
+            const isCorrect = isSubmitted && selected === q.answer;
+            const isWrong = isSubmitted && selected !== q.answer;
+
+            let cardBorder = 'border-slate-200 bg-slate-50/40';
+            if (isSubmitted) {
+                cardBorder = isCorrect 
+                    ? 'border-emerald-400 bg-emerald-50/70' 
+                    : 'border-rose-400 bg-rose-50/70 mistake-item';
+            } else if (selected) {
+                cardBorder = 'border-indigo-300 bg-indigo-50/30';
+            }
+
+            return `
+                <div id="card-${q.id}" class="p-4 sm:p-5 rounded-2xl border-2 transition-all ${cardBorder}">
+                    <p class="font-bold text-base sm:text-lg text-slate-800 mb-3 leading-snug">
+                        ${q.text}
+                    </p>
+
+                    <!-- Answer Controls -->
+                    <div>
+                        ${renderAnswerControls(q, type, selected)}
+                    </div>
+
+                    <!-- Feedback Banner after Checking -->
+                    ${isSubmitted ? renderFeedbackBanner(q, selected, isCorrect) : ''}
+                </div>
+            `;
+        }
+
+        function renderAnswerControls(q, type, selected) {
+            // 1. Tama o Mali
+            if (type === 'tf') {
+                return `
+                    <div class="grid grid-cols-2 gap-3 max-w-md">
+                        ${['Tama', 'Mali'].map(val => {
+                            const active = selected === val;
+                            const icon = val === 'Tama' ? '👍' : '👎';
+                            let btnStyle = active 
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50';
+                            if (isSubmitted) {
+                                if (val === q.answer) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                else if (active && val !== q.answer) btnStyle = 'bg-rose-600 text-white border-rose-600';
+                                else btnStyle = 'bg-white/60 text-slate-400 border-slate-200';
+                            }
+                            return `
+                                <button type="button" onclick="selectAnswer('${q.id}', '${val}')" ${isSubmitted ? 'disabled' : ''}
+                                    class="option-btn py-3 px-4 rounded-xl border-2 font-extrabold text-base flex items-center justify-center gap-2 ${btnStyle}">
+                                    <span>${icon}</span> <span>${val}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // 2. Sitwasyon (Tsek ✓ o Ekis ✕)
+            if (type === 'check_cross') {
+                const choices = [
+                    { val: '✓', label: '✓ Tsek (Paggalang)' },
+                    { val: '✕', label: '✕ Ekis (Hindi)' }
+                ];
+                return `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                        ${choices.map(c => {
+                            const active = selected === c.val;
+                            let btnStyle = active 
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50';
+                            if (isSubmitted) {
+                                if (c.val === q.answer) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                else if (active && c.val !== q.answer) btnStyle = 'bg-rose-600 text-white border-rose-600';
+                                else btnStyle = 'bg-white/60 text-slate-400 border-slate-200';
+                            }
+                            return `
+                                <button type="button" onclick="selectAnswer('${q.id}', '${c.val}')" ${isSubmitted ? 'disabled' : ''}
+                                    class="option-btn py-3 px-4 rounded-xl border-2 font-extrabold text-base flex items-center justify-center gap-2 ${btnStyle}">
+                                    <span>${c.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // 3. Pag-uuri (Nabubulok [N] o Hindi Nabubulok [HN])
+            if (type === 'classify') {
+                const choices = [
+                    { val: 'N', label: '🌿 N — Nabubulok' },
+                    { val: 'HN', label: '🥤 HN — Hindi Nabubulok' }
+                ];
+                return `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                        ${choices.map(c => {
+                            const active = selected === c.val;
+                            let btnStyle = active 
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50';
+                            if (isSubmitted) {
+                                if (c.val === q.answer) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                else if (active && c.val !== q.answer) btnStyle = 'bg-rose-600 text-white border-rose-600';
+                                else btnStyle = 'bg-white/60 text-slate-400 border-slate-200';
+                            }
+                            return `
+                                <button type="button" onclick="selectAnswer('${q.id}', '${c.val}')" ${isSubmitted ? 'disabled' : ''}
+                                    class="option-btn py-3 px-4 rounded-xl border-2 font-extrabold text-base flex items-center justify-center gap-2 ${btnStyle}">
+                                    <span>${c.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // 4. Multiple Choice
+            if (type === 'mc') {
+                return `
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${q.options.map(opt => {
+                            const active = selected === opt.key;
+                            let btnStyle = active 
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' 
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50';
+                            if (isSubmitted) {
+                                if (opt.key === q.answer) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                else if (active && opt.key !== q.answer) btnStyle = 'bg-rose-600 text-white border-rose-600';
+                                else btnStyle = 'bg-white/60 text-slate-400 border-slate-200';
+                            }
+                            return `
+                                <button type="button" onclick="selectAnswer('${q.id}', '${opt.key}')" ${isSubmitted ? 'disabled' : ''}
+                                    class="option-btn text-left py-3 px-4 rounded-xl border-2 font-bold text-sm sm:text-base transition ${btnStyle}">
+                                    ${opt.label}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // 5. Pagtapat-tapatin (Matching with SVG symbols)
+            if (type === 'matching') {
+                return `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        ${matchingChoices.map(mc => {
+                            const active = selected === mc.id;
+                            let btnStyle = active 
+                                ? 'bg-purple-600 text-white border-purple-600 shadow-md' 
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-purple-400 hover:bg-purple-50';
+                            if (isSubmitted) {
+                                if (mc.id === q.answer) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                else if (active && mc.id !== q.answer) btnStyle = 'bg-rose-600 text-white border-rose-600';
+                                else btnStyle = 'bg-white/60 text-slate-400 border-slate-200';
+                            }
+                            return `
+                                <button type="button" onclick="selectAnswer('${q.id}', '${mc.id}')" ${isSubmitted ? 'disabled' : ''}
+                                    class="option-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 font-bold text-left text-xs sm:text-sm ${btnStyle}">
+                                    <span class="w-7 h-7 rounded-lg ${active || (isSubmitted && mc.id === q.answer) ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-800'} font-extrabold flex items-center justify-center shrink-0">
+                                        ${mc.id}
+                                    </span>
+                                    <div class="bg-white rounded-lg p-1 shrink-0">${mc.svg}</div>
+                                    <span class="leading-tight">${mc.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function renderFeedbackBanner(q, selected, isCorrect) {
+            if (isCorrect) {
+                return `
+                    <div class="mt-3 pt-2.5 border-t border-emerald-200 flex items-center gap-2 text-emerald-700 font-extrabold text-sm sm:text-base">
+                        <span>✅ Tama! Magaling!</span>
+                    </div>
+                `;
+            }
+
+            // Format human-readable correct answer
+            let displayAnswer = q.answer;
+            if (q.options) {
+                const found = q.options.find(o => o.key === q.answer);
+                if (found) displayAnswer = found.label;
+            } else if (q.id.startsWith('ho_3_')) {
+                const found = matchingChoices.find(m => m.id === q.answer);
+                if (found) displayAnswer = `${found.id} (${found.label})`;
+            } else if (q.answer === 'N') {
+                displayAnswer = 'N (Nabubulok)';
+            } else if (q.answer === 'HN') {
+                displayAnswer = 'HN (Hindi Nabubulok)';
+            }
+
+            const statusNote = !selected ? 'Walang sagot — ' : '✕ Mali — ';
+
+            return `
+                <div class="mt-3 pt-2.5 border-t border-rose-200 flex items-center gap-2 text-rose-700 font-extrabold text-sm sm:text-base">
+                    <span>${statusNote}Tamang sagot: <span class="underline">${displayAnswer}</span></span>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 4. INTERACTION & LOGIC HANDLERS
+        // ==========================================
+
+        function selectAnswer(questionId, value) {
+            if (isSubmitted) return;
+            userAnswers[questionId] = value;
+            hideAlert();
+            renderQuiz();
+        }
+
+        function getVisibleQuestions() {
+            const filteredSections = currentFilter === 'all'
+                ? quizSections
+                : quizSections.filter(s => s.id === currentFilter);
+            
+            let questions = [];
+            filteredSections.forEach(sec => {
+                sec.parts.forEach(part => {
+                    questions = questions.concat(part.questions);
+                });
+            });
+            return questions;
+        }
+
+        function updateProgress() {
+            const visibleQuestions = getVisibleQuestions();
+            const total = visibleQuestions.length;
+            const answered = visibleQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+            const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+            document.getElementById('progress-label').textContent = `Nasagutan: ${answered} / ${total}`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const tabReviewer = document.getElementById('tab-reviewer');
+            const tabQuiz = document.getElementById('tab-quiz');
+            const reviewerView = document.getElementById('reviewer-view');
+            const quizView = document.getElementById('quiz-view');
+            const progressContainer = document.getElementById('progress-container');
+
+            if (mode === 'reviewer') {
+                tabReviewer.className = 'px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+                tabQuiz.className = 'px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700';
+                reviewerView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                progressContainer.classList.add('hidden');
+                renderReviewer();
+            } else {
+                tabQuiz.className = 'px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+                tabReviewer.className = 'px-4 py-2 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700';
+                quizView.classList.remove('hidden');
+                reviewerView.classList.add('hidden');
+                progressContainer.classList.remove('hidden');
+                renderQuiz();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setFilter(filterId) {
+            currentFilter = filterId;
+            
+            // Update filter button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-filter') === filterId;
+                if (isTarget) {
+                    btn.classList.add('ring-4', 'ring-indigo-300', 'scale-105');
+                } else {
+                    btn.classList.remove('ring-4', 'ring-indigo-300', 'scale-105');
+                }
+            });
+
+            if (currentMode === 'reviewer') {
+                renderReviewer();
+            } else {
+                renderQuiz();
+                if (isSubmitted) {
+                    calculateAndDisplayScore();
+                }
+            }
+        }
+
+        function checkQuiz() {
+            const visibleQuestions = getVisibleQuestions();
+            const unansweredCount = visibleQuestions.filter(q => userAnswers[q.id] === undefined).length;
+
+            if (unansweredCount > 0 && !isSubmitted) {
+                showAlert(`Mayroon pang ${unansweredCount} na tanong na hindi nasasagutan, pero maaari mo nang tingnan ang iyong iskor! Pindutin muli ang "Iwasto ang Pagsusulit" kung gusto mo nang magpatuloy.`);
+                // Allow second click to force submit
+                if (!window.warnedOnce) {
+                    window.warnedOnce = true;
+                    // Scroll to first unanswered question
+                    const firstUnanswered = visibleQuestions.find(q => userAnswers[q.id] === undefined);
+                    if (firstUnanswered) {
+                        const el = document.getElementById(`card-${firstUnanswered.id}`);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+            }
+
+            window.warnedOnce = false;
+            hideAlert();
+            isSubmitted = true;
+            renderQuiz();
+            calculateAndDisplayScore();
+
+            // Smooth scroll to top score dashboard
+            const dashboard = document.getElementById('score-dashboard');
+            dashboard.classList.remove('hidden');
+            dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function calculateAndDisplayScore() {
+            const visibleQuestions = getVisibleQuestions();
+            const total = visibleQuestions.length;
+            let score = 0;
+
+            visibleQuestions.forEach(q => {
+                if (userAnswers[q.id] === q.answer) {
+                    score++;
+                }
+            });
+
+            const percent = total > 0 ? Math.round((score / total) * 100) : 0;
+            const studentName = document.getElementById('student-name').value.trim();
+            const displayName = studentName ? `, ${studentName}` : '';
+
+            // Encouraging Badge & Message for Grade 2
+            let badge = '⭐';
+            let greeting = `Magaling${displayName}!`;
+            let message = 'Ipagpatuloy ang pag-aaral at pagsasabuhay ng mabubuting asal!';
+
+            if (percent === 100) {
+                badge = '🏆👑';
+                greeting = `Perpekto! Napakahusay mo${displayName}!`;
+                message = 'Nasagot mo nang tama ang lahat ng tanong! Isa kang huwarang mag-aaral!';
+            } else if (percent >= 85) {
+                badge = '🌟🎉';
+                greeting = `Napakagaling mo${displayName}!`;
+                message = 'Halos perpekto na ang iyong iskor! Ipagpatuloy iyan!';
+            } else if (percent >= 70) {
+                badge = '👏😊';
+                greeting = `Mahusay${displayName}!`;
+                message = 'Maganda ang iyong nakuha! Balikan ang mga pulang marka upang mas matuto pa.';
+            } else {
+                badge = '💪📚';
+                greeting = `Kaya mo 'yan${displayName}!`;
+                message = 'Basahin muli ang Reviewer at subukang ulitin ang pagsusulit. Kaya mo ito!';
+            }
+
+            document.getElementById('result-badge').textContent = badge;
+            document.getElementById('result-greeting').textContent = greeting;
+            document.getElementById('result-message').textContent = message;
+            document.getElementById('total-score-text').textContent = `${score} / ${total}`;
+            document.getElementById('total-percent-text').textContent = `${percent}%`;
+
+            // Per-Section Breakdown
+            const breakdownGrid = document.getElementById('breakdown-grid');
+            const sectionsToShow = currentFilter === 'all'
+                ? quizSections
+                : quizSections.filter(s => s.id === currentFilter);
+
+            const labelMap = {
+                aralin16: 'Aralin 16',
+                handout: 'Hand-out',
+                aralin17: 'Aralin 17',
+                aralin18: 'Aralin 18'
+            };
+
+            breakdownGrid.innerHTML = sectionsToShow.map(sec => {
+                let secTotal = 0;
+                let secScore = 0;
+                sec.parts.forEach(p => {
+                    p.questions.forEach(q => {
+                        secTotal++;
+                        if (userAnswers[q.id] === q.answer) secScore++;
+                    });
+                });
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                        <span class="block text-xs font-extrabold text-slate-500">${sec.icon} ${labelMap[sec.id]}</span>
+                        <span class="font-display font-black text-lg text-indigo-800">${secScore} / ${secTotal}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Show "Tingnan ang mga Mali" button if there are mistakes
+            const btnMistake = document.getElementById('btn-first-mistake');
+            if (score < total) {
+                btnMistake.classList.remove('hidden');
+            } else {
+                btnMistake.classList.add('hidden');
+            }
+        }
+
+        function scrollToFirstMistake() {
+            const firstMistake = document.querySelector('.mistake-item');
+            if (firstMistake) {
+                firstMistake.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            isSubmitted = false;
+            window.warnedOnce = false;
+            hideAlert();
+            document.getElementById('score-dashboard').classList.add('hidden');
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showAlert(msg) {
+            const box = document.getElementById('custom-alert');
+            document.getElementById('custom-alert-text').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            document.getElementById('custom-alert').classList.add('hidden');
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            setFilter('all');
+            renderQuiz();
+            renderReviewer();
+        };
+    </script>
+</body>
+</html>

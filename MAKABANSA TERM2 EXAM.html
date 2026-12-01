@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Makabansa Interactive Quiz — Di-Materyal na Kultura</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #dbeafe 0%, #fef3c7 50%, #fce7f3 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-fun {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popScale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .heart-pop {
+      animation: heartBeat 0.35s ease;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-20">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Live Score Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-blue-500 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">🇵🇭</span>
+        <div>
+          <span class="font-fun font-bold text-blue-800 text-base sm:text-lg block leading-tight">
+            MAKABANSA QUIZ
+          </span>
+          <span class="text-xs font-bold text-slate-500 hidden sm:inline">
+            Grade 2 • Di-Materyal na Kultura
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Sound Toggle -->
+        <button id="sound-toggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition cursor-pointer" title="I-on o i-off ang tunog">
+          🔊 Tunog: ON
+        </button>
+
+        <!-- Mini Badges -->
+        <div class="hidden lg:flex items-center gap-1.5 text-xs font-extrabold">
+          <span id="mini-b1" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">I: 0/6</span>
+          <span id="mini-b2" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">II: 0/15</span>
+          <span id="mini-b3" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">III: 0/15</span>
+          <span id="mini-b4" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">IV: 0/10</span>
+        </div>
+
+        <!-- Live Score Pill -->
+        <div class="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-4 py-1.5 rounded-full shadow">
+          <span class="text-lg">⭐</span>
+          <span class="font-fun font-bold text-sm sm:text-base">
+            Iskor: <span id="live-total">0</span> / 46 Puntos
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+    <!-- Hero Banner -->
+    <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-yellow-400 mb-6 text-center">
+      <div class="inline-block bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2">
+        ✨ Araling Panlipunan / Makabansa • Grade 2
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold mb-2 drop-shadow">
+        🇵🇭 MAKABANSA INTERACTIVE QUIZ
+      </h1>
+      <p class="text-sky-100 text-sm sm:text-lg font-bold max-w-2xl mx-auto">
+        Di-Materyal na Kultura sa Komunidad (Wika, Tradisyon, Kaugalian, at Kahalagahan)
+      </p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white p-2.5 rounded-2xl shadow-md border-2 border-blue-100 mb-6 grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn py-2.5 px-3 rounded-xl font-fun font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow transition cursor-pointer">
+        🌈 Lahat (46 pts)
+      </button>
+      <button onclick="switchTab('b1')" id="tab-b1" class="tab-btn py-2.5 px-3 rounded-xl font-fun font-bold text-xs sm:text-sm bg-blue-100 text-blue-800 hover:bg-blue-200 transition cursor-pointer">
+        🗣️ 1. Wika (6)
+      </button>
+      <button onclick="switchTab('b2')" id="tab-b2" class="tab-btn py-2.5 px-3 rounded-xl font-fun font-bold text-xs sm:text-sm bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">
+        🎉 2. Tradisyon (15)
+      </button>
+      <button onclick="switchTab('b3')" id="tab-b3" class="tab-btn py-2.5 px-3 rounded-xl font-fun font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer">
+        🤝 3. Kaugalian (15)
+      </button>
+      <button onclick="switchTab('b4')" id="tab-b4" class="tab-btn col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl font-fun font-bold text-xs sm:text-sm bg-rose-100 text-rose-800 hover:bg-rose-200 transition cursor-pointer">
+        ❤️ 4. Kahalagahan (10)
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- BAHAGI 1: WIKA (6 PUNTOS)                                 -->
+    <!-- ========================================================= -->
+    <section id="sec-b1" class="quiz-sec bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-blue-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-blue-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-2xl shadow">🗣️</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-blue-900">BAHAGI 1: WIKA</h2>
+            <p class="text-sm font-bold text-slate-500">Panuto: Piliin ang tamang sagot sa bawat tanong. (6 puntos)</p>
+          </div>
+        </div>
+        <span id="badge-b1" class="px-4 py-1.5 rounded-full bg-blue-100 text-blue-800 font-fun font-bold text-base">
+          0 / 6 Puntos
+        </span>
+      </div>
+
+      <div id="wika-list" class="space-y-4"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-blue-100 flex flex-wrap gap-3">
+        <button onclick="checkBahagi1(true)" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Iwasto ang Sagot
+        </button>
+        <button onclick="resetBahagi1()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Ulitin
+        </button>
+      </div>
+      <div id="res-b1" class="hidden mt-4 p-4 rounded-2xl bg-blue-50 border-2 border-blue-300 text-center font-extrabold text-blue-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAHAGI 2: MGA TRADISYON, PAGDIRIWANG, AT PISTA (15 PTS)   -->
+    <!-- ========================================================= -->
+    <section id="sec-b2" class="quiz-sec bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-amber-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-amber-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow">🎉</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-900">BAHAGI 2: MGA TRADISYON, PAGDIRIWANG, AT PISTA</h2>
+            <p class="text-sm font-bold text-slate-500">Pagtambalin ang pagdiriwang at tukuyin ang lugar ng pista. (15 puntos)</p>
+          </div>
+        </div>
+        <span id="badge-b2" class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-fun font-bold text-base">
+          0 / 15 Puntos
+        </span>
+      </div>
+
+      <!-- 2A: Pagtambalin (1-10) -->
+      <div class="mb-8">
+        <h3 class="text-lg font-bold text-amber-800 mb-3 bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+          A. Pagtambalin (1–10): Piliin ang tamang paglalarawan o petsa ng bawat pagdiriwang.
+        </h3>
+        <div id="trad-match-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 2B: Pista Chips (11-15) -->
+      <div>
+        <h3 class="text-lg font-bold text-amber-800 mb-3 bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+          B. Karagdagang Tanong – Pista at Pagdiriwang (11–15): Piliin sa mga button kung saang lugar ito ipinagdiriwang.
+        </h3>
+        <div id="pista-chips-list" class="space-y-4"></div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t-2 border-amber-100 flex flex-wrap gap-3">
+        <button onclick="checkBahagi2(true)" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Iwasto ang Sagot
+        </button>
+        <button onclick="resetBahagi2()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Ulitin
+        </button>
+      </div>
+      <div id="res-b2" class="hidden mt-4 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center font-extrabold text-amber-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAHAGI 3: MGA KAUGALIAN (15 PUNTOS)                       -->
+    <!-- ========================================================= -->
+    <section id="sec-b3" class="quiz-sec bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-emerald-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-emerald-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow">🤝</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-emerald-900">BAHAGI 3: MGA KAUGALIAN</h2>
+            <p class="text-sm font-bold text-slate-500">Multiple Choice, Tama o Mali, at Pagpapares-pares. (15 puntos)</p>
+          </div>
+        </div>
+        <span id="badge-b3" class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-fun font-bold text-base">
+          0 / 15 Puntos
+        </span>
+      </div>
+
+      <!-- 3.I Multiple Choice (1-5) -->
+      <div class="mb-8">
+        <h3 class="text-lg font-bold text-emerald-800 mb-3 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
+          I. Multiple Choice (1–5): Piliin ang letra ng tamang sagot.
+        </h3>
+        <div id="kaug-mc-list" class="space-y-4"></div>
+      </div>
+
+      <!-- 3.II Tama o Mali (6-10) -->
+      <div class="mb-8">
+        <h3 class="text-lg font-bold text-emerald-800 mb-3 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
+          II. Tama o Mali (6–10): Pindutin ang TAMA o MALI.
+        </h3>
+        <div id="kaug-tf-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 3.III Pagpapares-pares (11-15) -->
+      <div>
+        <h3 class="text-lg font-bold text-emerald-800 mb-3 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
+          III. Pagpapares-pares (11–15): Itugma ang gawain sa tamang kaugalian.
+        </h3>
+        <div id="kaug-match-list" class="space-y-3"></div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t-2 border-emerald-100 flex flex-wrap gap-3">
+        <button onclick="checkBahagi3(true)" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Iwasto ang Sagot
+        </button>
+        <button onclick="resetBahagi3()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Ulitin
+        </button>
+      </div>
+      <div id="res-b3" class="hidden mt-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center font-extrabold text-emerald-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAHAGI 4: KAHALAGAHAN NG KULTURA — KULAYAN ANG PUSO (10)  -->
+    <!-- ========================================================= -->
+    <section id="sec-b4" class="quiz-sec bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-rose-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-rose-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shadow">❤️</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-rose-900">BAHAGI 4: KAHALAGAHAN NG KULTURA</h2>
+            <p class="text-sm font-bold text-slate-600">
+              Panuto: I-click ang puso (🤍 ➡️ ❤️) upang kulayan ng pula kung ang pangungusap ay <strong>nagpapakita ng pagpapahalaga sa kultura</strong>. (10 puntos)
+            </p>
+          </div>
+        </div>
+        <span id="badge-b4" class="px-4 py-1.5 rounded-full bg-rose-100 text-rose-800 font-fun font-bold text-base">
+          0 / 10 Puntos
+        </span>
+      </div>
+
+      <div id="heart-list" class="space-y-3"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-rose-100 flex flex-wrap gap-3">
+        <button onclick="checkBahagi4(true)" class="flex-1 sm:flex-none bg-rose-600 hover:bg-rose-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Iwasto ang Sagot
+        </button>
+        <button onclick="resetBahagi4()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Ulitin
+        </button>
+      </div>
+      <div id="res-b4" class="hidden mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-center font-extrabold text-rose-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TINGNAN ANG KABUUANG ISKOR BANNER                         -->
+    <!-- ========================================================= -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-indigo-400 text-center">
+      <h2 class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-2">Tapos ka na ba sa lahat ng bahagi? 🎉</h2>
+      <p class="text-slate-600 font-bold mb-6">
+        Pindutin ang button sa ibaba upang iwasto ang lahat at makita ang iyong kabuuang iskor!
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="openTotalModal()" class="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 hover:opacity-95 text-white font-fun font-bold text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg transition transform hover:scale-105 active:scale-95 cursor-pointer">
+          🏆 Tingnan ang Kabuuang Iskor
+        </button>
+        <button onclick="resetAllQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold text-base sm:text-lg px-6 py-4 rounded-2xl transition cursor-pointer">
+          🔄 Ulitin ang Pagsusulit
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- KABUUANG ISKOR MODAL                                      -->
+  <!-- ========================================================= -->
+  <div id="total-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border-4 border-amber-400 shadow-2xl text-center animate-pop relative">
+      <button onclick="closeTotalModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold cursor-pointer">
+        ✕
+      </button>
+      <div id="modal-stars" class="text-4xl sm:text-5xl mb-3 tracking-widest">⭐⭐⭐⭐⭐</div>
+      <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-1">Napakahusay!</h3>
+      <div class="text-4xl sm:text-5xl font-fun font-extrabold text-amber-500 my-3">
+        <span id="modal-score">0</span> / 46 Puntos
+      </div>
+      <p id="modal-msg" class="text-slate-700 font-bold text-base mb-5"></p>
+
+      <div class="grid grid-cols-2 gap-2.5 text-sm font-extrabold mb-6">
+        <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-3 text-blue-800">
+          1. Wika<br><span id="m-b1" class="text-lg">0 / 6</span>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-amber-800">
+          2. Tradisyon<br><span id="m-b2" class="text-lg">0 / 15</span>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-emerald-800">
+          3. Kaugalian<br><span id="m-b3" class="text-lg">0 / 15</span>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 text-rose-800">
+          4. Kahalagahan<br><span id="m-b4" class="text-lg">0 / 10</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="closeTotalModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow cursor-pointer">
+          👀 Suriin ang mga Sagot
+        </button>
+        <button onclick="closeTotalModal(); resetAllQuiz();" class="bg-amber-500 hover:bg-amber-600 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow cursor-pointer">
+          🔄 Ulitin ang Pagsusulit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // SOUND EFFECTS (WEB AUDIO API — NO EXTERNAL URLs)
+    // =========================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'check') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.1);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle');
+      btn.textContent = soundEnabled ? '🔊 Tunog: ON' : '🔇 Tunog: OFF';
+      if (soundEnabled) playTone('click');
+    }
+
+    // =========================================================
+    // SCORE TRACKER & TABS
+    // =========================================================
+    const scores = { b1: 0, b2: 0, b3: 0, b4: 0 };
+
+    function updateLiveScore() {
+      const total = scores.b1 + scores.b2 + scores.b3 + scores.b4;
+      document.getElementById('live-total').textContent = total;
+      document.getElementById('mini-b1').textContent = `I: ${scores.b1}/6`;
+      document.getElementById('mini-b2').textContent = `II: ${scores.b2}/15`;
+      document.getElementById('mini-b3').textContent = `III: ${scores.b3}/15`;
+      document.getElementById('mini-b4').textContent = `IV: ${scores.b4}/10`;
+    }
+
+    function switchTab(tab) {
+      playTone('click');
+      const secs = ['b1', 'b2', 'b3', 'b4'];
+      secs.forEach(s => {
+        const el = document.getElementById(`sec-${s}`);
+        if (tab === 'all' || tab === s) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('ring-4', 'ring-indigo-300');
+      });
+      document.getElementById(`tab-${tab}`).classList.add('ring-4', 'ring-indigo-300');
+    }
+
+    // =========================================================
+    // BAHAGI 1: WIKA (6 PUNTOS)
+    // =========================================================
+    const wikaQuestions = [
+      {
+        q: "1. Ano ang tawag sa mga tradisyon, kaugalian, at paniniwala sa isang komunidad na nagbibigay ng pagkakatulad at pagkakaisa?",
+        opts: ["A. Materyal na kultura", "B. Di-materyal na kultura", "C. Likas na yaman"],
+        ans: 1
+      },
+      {
+        q: "2. Humigit-kumulang ilang wika ang sinasalita sa buong Pilipinas ayon sa pag-aaral ng Philippine Statistics Authority (PSA)?",
+        opts: ["A. 100", "B. 150", "C. 182"],
+        ans: 2
+      },
+      {
+        q: "3. Sino ang pangulo ng Pilipinas na nagtalaga ng isang Wikang Pambansa upang maiwasan ang problema sa pakikipag-ugnayan?",
+        opts: ["A. Manuel L. Quezon", "B. Jose P. Laurel", "C. Emilio Aguinaldo"],
+        ans: 0
+      },
+      {
+        q: "4. Sa anong wika ibinatay ang ating wikang pambansa na ngayon ay tinatawag na Filipino?",
+        opts: ["A. Bisaya", "B. Tagalog", "C. Ilocano"],
+        ans: 1
+      },
+      {
+        q: "5. Anong wika ang pangunahing ginagamit sa negosyo, pamahalaan, at mga nakasulat na opisyal na komunikasyon sa paaralan?",
+        opts: ["A. Ingles", "B. Bikol", "C. Waray"],
+        ans: 0
+      },
+      {
+        q: "6. Alin sa mga sumusunod ang NANGUNGUNANG wika na may pinakamaraming pamilyang gumagamit sa Pilipinas noong taong 2020?",
+        opts: ["A. Cebuano", "B. Tagalog", "C. Hiligaynon"],
+        ans: 1
+      }
+    ];
+
+    function renderBahagi1() {
+      document.getElementById('wika-list').innerHTML = wikaQuestions.map((item, idx) => `
+        <div id="wika-card-${idx}" class="p-4 sm:p-5 rounded-2xl bg-blue-50/60 border-2 border-blue-200 transition">
+          <p class="font-bold text-slate-800 text-base sm:text-lg mb-3">${item.q}</p>
+          <div class="grid sm:grid-cols-3 gap-2.5">
+            ${item.opts.map((opt, oIdx) => `
+              <label onclick="playTone('click')" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition">
+                <input type="radio" name="wika-${idx}" value="${oIdx}" class="w-4 h-4 accent-blue-600 cursor-pointer" />
+                <span class="font-bold text-slate-700 text-sm sm:text-base">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="wika-fb-${idx}" class="hidden mt-3 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkBahagi1(withSound = false) {
+      let pts = 0;
+      wikaQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`wika-card-${idx}`);
+        const fb = document.getElementById(`wika-fb-${idx}`);
+        const sel = document.querySelector(`input[name="wika-${idx}"]:checked`);
+        card.classList.remove('border-blue-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (sel && parseInt(sel.value, 10) === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = '🌟 Tama! Magaling!';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          fb.textContent = `❌ Mali. Tamang sagot: ${item.opts[item.ans]}`;
+        }
+      });
+
+      scores.b1 = pts;
+      document.getElementById('badge-b1').textContent = `${pts} / 6 Puntos`;
+      const res = document.getElementById('res-b1');
+      res.classList.remove('hidden');
+      res.innerHTML = `🗣️ Nakuha mo ang <span class="text-xl text-blue-700">${pts} sa 6 puntos</span> sa Bahagi 1 (Wika)!`;
+      updateLiveScore();
+      if (withSound) {
+        if (pts >= 5) { playTone('success'); launchConfetti(); }
+        else playTone('check');
+      }
+      return pts;
+    }
+
+    function resetBahagi1() {
+      playTone('click');
+      renderBahagi1();
+      scores.b1 = 0;
+      document.getElementById('badge-b1').textContent = '0 / 6 Puntos';
+      document.getElementById('res-b1').classList.add('hidden');
+      updateLiveScore();
+    }
+
+    // =========================================================
+    // BAHAGI 2: MGA TRADISYON, PAGDIRIWANG, AT PISTA (15 PTS)
+    // =========================================================
+    const tradOptions = [
+      { val: "A", text: "A. Ipinagdiriwang tuwing Oktubre sa Lungsod Bacolod kung saan nagsusuot ng makukulay na maskara ang mga tao." },
+      { val: "B", text: "B. Ginagawa ng mga Iglesia Ni Cristo (INC) gamit ang tinapay at katas ng ubas; ipinagdiriwang din ang anibersaryo tuwing Hulyo 27." },
+      { val: "C", text: "C. Ipinagdiriwang tuwing Mayo 1 upang parangalan ang mga manggagawa." },
+      { val: "D", text: "D. Salitang Kankanaey na nangangahulugang \"panahon ng pamumulaklak\"; ipinagdiriwang tuwing Pebrero sa Baguio." },
+      { val: "E", text: "E. 30 araw na pag-aayuno at pagdarasal ng mga Muslim na nagtatapos sa Eid al-Fitr." },
+      { val: "F", text: "F. Pag-alala sa kalayaan ng bansa noong 1898 tuwing ika-12 ng Hunyo." },
+      { val: "G", text: "G. Ipinagdiriwang tuwing ikatlong linggo ng Agosto sa Davao bilang pasasalamat sa masaganang ani, Bundok Apo, waling-waling, at durian." },
+      { val: "H", text: "H. Pagsilang ni Hesus tuwing Disyembre 25 na pinaghahandaan sa pamamagitan ng Simbang Gabi (Disyembre 16–24)." },
+      { val: "I", text: "I. Idinaraos tuwing Nobyembre 2 upang ipagdasal at alayan ng kandila at bulaklak ang mga yumao." },
+      { val: "J", text: "J. Sinasalubong sa hatinggabi ng Disyembre 31 hanggang Enero 1 sa pamamagitan ng Media Noche." }
+    ];
+
+    const tradMatchQuestions = [
+      { q: "1. Ramadan at Eid al-Fitr", ans: "E" },
+      { q: "2. Santa Cena at Pasalamat", ans: "B" },
+      { q: "3. Pasko", ans: "H" },
+      { q: "4. Bagong Taon", ans: "J" },
+      { q: "5. Undas", ans: "I" },
+      { q: "6. Araw ng Kalayaan", ans: "F" },
+      { q: "7. Araw ng Paggawa", ans: "C" },
+      { q: "8. Panagbenga Festival", ans: "D" },
+      { q: "9. Kadayawan Festival", ans: "G" },
+      { q: "10. Masskara Festival", ans: "A" }
+    ];
+
+    const pistaLocations = ["Lucban, Quezon", "Cebu", "San Juan", "Gensan", "Bukidnon"];
+    const pistaQuestions = [
+      { q: "11. Pista ni San Juan Bautista (Hunyo 24)", ans: "San Juan" },
+      { q: "12. Pahiyas Festival (Mayo 15)", ans: "Lucban, Quezon" },
+      { q: "13. Sinulog Festival (tuwing Enero)", ans: "Cebu" },
+      { q: "14. Kalilangan Festival (tuwing Pebrero)", ans: "Gensan" },
+      { q: "15. Kaamulan Festival (tuwing Marso–Abril)", ans: "Bukidnon" }
+    ];
+    let selectedPistaChips = new Array(5).fill(null);
+
+    function selectPistaChip(qIdx, loc) {
+      playTone('click');
+      selectedPistaChips[qIdx] = loc;
+      pistaLocations.forEach((place, pIdx) => {
+        const btn = document.getElementById(`pista-chip-${qIdx}-${pIdx}`);
+        if (place === loc) {
+          btn.className = "px-4 py-2 rounded-xl font-fun font-bold text-sm bg-amber-500 text-white shadow scale-105 transition cursor-pointer";
+        } else {
+          btn.className = "px-4 py-2 rounded-xl font-fun font-bold text-sm bg-white border-2 border-amber-300 text-amber-900 hover:bg-amber-100 transition cursor-pointer";
+        }
+      });
+    }
+
+    function renderBahagi2() {
+      document.getElementById('trad-match-list').innerHTML = tradMatchQuestions.map((item, idx) => `
+        <div id="trad-card-${idx}" class="p-4 rounded-2xl bg-amber-50/50 border-2 border-amber-200 transition">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <label for="trad-sel-${idx}" class="font-extrabold text-slate-800 text-base shrink-0 md:w-1/3">
+              ${item.q}
+            </label>
+            <select id="trad-sel-${idx}" onchange="playTone('click')" class="w-full md:w-2/3 p-2.5 rounded-xl bg-white border-2 border-amber-300 font-bold text-slate-700 text-sm focus:outline-none focus:border-amber-500">
+              <option value="">-- Piliin ang tamang paglalarawan o petsa --</option>
+              ${tradOptions.map(o => `<option value="${o.val}">${o.text}</option>`).join('')}
+            </select>
+          </div>
+          <div id="trad-fb-${idx}" class="hidden mt-2 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('pista-chips-list').innerHTML = pistaQuestions.map((item, qIdx) => `
+        <div id="pista-card-${qIdx}" class="p-4 rounded-2xl bg-amber-50/50 border-2 border-amber-200 transition">
+          <p class="font-extrabold text-slate-800 text-base mb-3">${item.q}</p>
+          <div class="flex flex-wrap gap-2">
+            ${pistaLocations.map((loc, pIdx) => `
+              <button type="button" id="pista-chip-${qIdx}-${pIdx}" onclick="selectPistaChip(${qIdx}, '${loc}')" class="px-4 py-2 rounded-xl font-fun font-bold text-sm bg-white border-2 border-amber-300 text-amber-900 hover:bg-amber-100 transition cursor-pointer">
+                📍 ${loc}
+              </button>
+            `).join('')}
+          </div>
+          <div id="pista-fb-${qIdx}" class="hidden mt-2.5 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkBahagi2(withSound = false) {
+      let pts = 0;
+
+      tradMatchQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`trad-card-${idx}`);
+        const fb = document.getElementById(`trad-fb-${idx}`);
+        const val = document.getElementById(`trad-sel-${idx}`).value;
+        card.classList.remove('border-amber-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (val === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = '🌟 Tama!';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          const right = tradOptions.find(o => o.val === item.ans);
+          fb.textContent = `❌ Mali. Tamang sagot: ${right.text}`;
+        }
+      });
+
+      pistaQuestions.forEach((item, qIdx) => {
+        const card = document.getElementById(`pista-card-${qIdx}`);
+        const fb = document.getElementById(`pista-fb-${qIdx}`);
+        const val = selectedPistaChips[qIdx];
+        card.classList.remove('border-amber-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (val === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = `🌟 Tama! Ipinagdiriwang ito sa ${item.ans}!`;
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          fb.textContent = `❌ Mali. Tamang lugar: ${item.ans}`;
+        }
+      });
+
+      scores.b2 = pts;
+      document.getElementById('badge-b2').textContent = `${pts} / 15 Puntos`;
+      const res = document.getElementById('res-b2');
+      res.classList.remove('hidden');
+      res.innerHTML = `🎉 Nakuha mo ang <span class="text-xl text-amber-700">${pts} sa 15 puntos</span> sa Bahagi 2 (Tradisyon at Pista)!`;
+      updateLiveScore();
+      if (withSound) {
+        if (pts >= 12) { playTone('success'); launchConfetti(); }
+        else playTone('check');
+      }
+      return pts;
+    }
+
+    function resetBahagi2() {
+      playTone('click');
+      selectedPistaChips = new Array(5).fill(null);
+      renderBahagi2();
+      scores.b2 = 0;
+      document.getElementById('badge-b2').textContent = '0 / 15 Puntos';
+      document.getElementById('res-b2').classList.add('hidden');
+      updateLiveScore();
+    }
+
+    // =========================================================
+    // BAHAGI 3: MGA KAUGALIAN (15 PUNTOS)
+    // =========================================================
+    const kaugMCQuestions = [
+      {
+        q: "1. Ano ang tawag sa mga gawaing paulit-ulit at regular na isinasagawa ng mga tao sa komunidad?",
+        opts: ["A. Pagdiriwang", "B. Kaugalian", "C. Alituntunin"],
+        ans: 1
+      },
+      {
+        q: "2. Alin sa mga sumusunod ang pantawag na ginagamit para sa nakatatandang lalaki?",
+        opts: ["A. Manang", "B. Manay", "C. Manoy"],
+        ans: 2
+      },
+      {
+        q: "3. Ano ang tawag sa espesyal na pagtutulungan ng mga tao sa komunidad na kilala rin bilang Palusong?",
+        opts: ["A. Pakikiramay", "B. Bayanihan", "C. Pagsasalo-salo"],
+        ans: 1
+      },
+      {
+        q: "4. Paano ipinapakita ang malugod na pagtanggap sa mga bisita?",
+        opts: [
+          "A. Pagpapadala ng abuloy sa kanilang pamilya",
+          "B. Pagbibigay ng meryenda, inumin, at pabaon bago umalis",
+          "C. Pagtulong sa paglilipat ng kanilang bahay"
+        ],
+        ans: 1
+      },
+      {
+        q: "5. Alin sa mga sumusunod na okasyon ang karaniwang ipinagdiriwang sa pamamagitan ng pagsasalo-salo?",
+        opts: [
+          "A. Paglalamay sa patay",
+          "B. Pagtulong sa nasalanta ng bagyo",
+          "C. Pagtatapos sa pag-aaral at pagbabalik-bayan"
+        ],
+        ans: 2
+      }
+    ];
+
+    const kaugTFQuestions = [
+      { q: "6. Ang paggamit ng \"po\" at \"opo\" at pagmamano ay mga paraan ng pagpapakita ng paggalang.", ans: "TAMA" },
+      { q: "7. Noon, ang bayanihan ay madalas makita kapag may naglilipat ng bahay.", ans: "TAMA" },
+      { q: "8. Ang pakikiramay ay ginagawa lamang kapag may namatayan at hindi sa mga nasalanta ng lindol o sunog.", ans: "MALI" },
+      { q: "9. Sa kaugaliang Muslim, ang pagbisita sa tahanan ng namatayan ay karaniwang tumatagal nang maiksing panahon maliban kung tanggapin ang kanilang tulong.", ans: "TAMA" },
+      { q: "10. Ang pagbibigay ng \"abuloy\" ay nangangahulugang pagbibigay ng bulaklak sa may kaarawan.", ans: "MALI" }
+    ];
+    let selectedTF = new Array(5).fill(null);
+
+    const kaugMatchOptions = [
+      { val: "A", text: "A. Paggalang" },
+      { val: "B", text: "B. Malugod na Pagtanggap" },
+      { val: "C", text: "C. Bayanihan o Palusong" },
+      { val: "D", text: "D. Pakikiramay" },
+      { val: "E", text: "E. Pagsasalo-salo" }
+    ];
+    const kaugMatchQuestions = [
+      { q: "11. Pagtulong ng pagkain, damit, o pera sa mga biktima ng pagbaha.", ans: "D" },
+      { q: "12. Paghanda ng pagkain kasama ang pamilya sa araw ng kasal o binyag.", ans: "E" },
+      { q: "13. Pagtawag ng \"Ate\" o \"Manang\" sa nakatatandang babae.", ans: "A" },
+      { q: "14. Pagbibigay ng regalo o pabaon sa bisitang paalis na.", ans: "B" },
+      { q: "15. Sama-samang paghahanda para sa isang pagdiriwang sa komunidad.", ans: "C" }
+    ];
+
+    function selectTF(idx, val) {
+      playTone('click');
+      selectedTF[idx] = val;
+      const btnT = document.getElementById(`tf-btn-${idx}-TAMA`);
+      const btnM = document.getElementById(`tf-btn-${idx}-MALI`);
+
+      if (val === 'TAMA') {
+        btnT.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-emerald-600 text-white shadow scale-105 transition cursor-pointer";
+        btnM.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-white border-2 border-slate-300 text-slate-700 hover:bg-rose-50 transition cursor-pointer";
+      } else {
+        btnM.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-rose-600 text-white shadow scale-105 transition cursor-pointer";
+        btnT.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-white border-2 border-slate-300 text-slate-700 hover:bg-emerald-50 transition cursor-pointer";
+      }
+    }
+
+    function renderBahagi3() {
+      // I. Multiple Choice (1-5)
+      document.getElementById('kaug-mc-list').innerHTML = kaugMCQuestions.map((item, idx) => `
+        <div id="kmc-card-${idx}" class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-200 transition">
+          <p class="font-bold text-slate-800 text-base mb-3">${item.q}</p>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <label onclick="playTone('click')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+                <input type="radio" name="kmc-${idx}" value="${oIdx}" class="w-4 h-4 accent-emerald-600 cursor-pointer" />
+                <span class="font-bold text-slate-700 text-sm sm:text-base">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="kmc-fb-${idx}" class="hidden mt-2.5 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+
+      // II. Tama o Mali (6-10)
+      document.getElementById('kaug-tf-list').innerHTML = kaugTFQuestions.map((item, idx) => `
+        <div id="ktf-card-${idx}" class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-200 transition">
+          <p class="font-bold text-slate-800 text-base mb-3">${item.q}</p>
+          <div class="flex gap-3 max-w-sm">
+            <button type="button" id="tf-btn-${idx}-TAMA" onclick="selectTF(${idx}, 'TAMA')" class="flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-white border-2 border-slate-300 text-slate-700 hover:bg-emerald-50 transition cursor-pointer">
+              👍 TAMA
+            </button>
+            <button type="button" id="tf-btn-${idx}-MALI" onclick="selectTF(${idx}, 'MALI')" class="flex-1 py-2.5 px-4 rounded-xl font-fun font-bold text-base bg-white border-2 border-slate-300 text-slate-700 hover:bg-rose-50 transition cursor-pointer">
+              👎 MALI
+            </button>
+          </div>
+          <div id="ktf-fb-${idx}" class="hidden mt-2.5 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+
+      // III. Pagpapares-pares (11-15)
+      document.getElementById('kaug-match-list').innerHTML = kaugMatchQuestions.map((item, idx) => `
+        <div id="kmat-card-${idx}" class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-200 transition">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <label for="kmat-sel-${idx}" class="font-bold text-slate-800 text-base md:w-2/3">
+              ${item.q}
+            </label>
+            <select id="kmat-sel-${idx}" onchange="playTone('click')" class="w-full md:w-1/3 p-2.5 rounded-xl bg-white border-2 border-emerald-300 font-bold text-slate-700 text-sm focus:outline-none focus:border-emerald-500">
+              <option value="">-- Piliin ang kaugalian --</option>
+              ${kaugMatchOptions.map(o => `<option value="${o.val}">${o.text}</option>`).join('')}
+            </select>
+          </div>
+          <div id="kmat-fb-${idx}" class="hidden mt-2 text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkBahagi3(withSound = false) {
+      let pts = 0;
+
+      // Check 1-5
+      kaugMCQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`kmc-card-${idx}`);
+        const fb = document.getElementById(`kmc-fb-${idx}`);
+        const sel = document.querySelector(`input[name="kmc-${idx}"]:checked`);
+        card.classList.remove('border-emerald-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (sel && parseInt(sel.value, 10) === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = '🌟 Tama!';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          fb.textContent = `❌ Mali. Tamang sagot: ${item.opts[item.ans]}`;
+        }
+      });
+
+      // Check 6-10
+      kaugTFQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`ktf-card-${idx}`);
+        const fb = document.getElementById(`ktf-fb-${idx}`);
+        const val = selectedTF[idx];
+        card.classList.remove('border-emerald-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (val === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = '🌟 Tama!';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          fb.textContent = `❌ Mali. Tamang sagot: ${item.ans}`;
+        }
+      });
+
+      // Check 11-15
+      kaugMatchQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`kmat-card-${idx}`);
+        const fb = document.getElementById(`kmat-fb-${idx}`);
+        const val = document.getElementById(`kmat-sel-${idx}`).value;
+        card.classList.remove('border-emerald-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (val === item.ans) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = '🌟 Tama!';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          const right = kaugMatchOptions.find(o => o.val === item.ans);
+          fb.textContent = `❌ Mali. Tamang sagot: ${right.text}`;
+        }
+      });
+
+      scores.b3 = pts;
+      document.getElementById('badge-b3').textContent = `${pts} / 15 Puntos`;
+      const res = document.getElementById('res-b3');
+      res.classList.remove('hidden');
+      res.innerHTML = `🤝 Nakuha mo ang <span class="text-xl text-emerald-700">${pts} sa 15 puntos</span> sa Bahagi 3 (Mga Kaugalian)!`;
+      updateLiveScore();
+      if (withSound) {
+        if (pts >= 12) { playTone('success'); launchConfetti(); }
+        else playTone('check');
+      }
+      return pts;
+    }
+
+    function resetBahagi3() {
+      playTone('click');
+      selectedTF = new Array(5).fill(null);
+      renderBahagi3();
+      scores.b3 = 0;
+      document.getElementById('badge-b3').textContent = '0 / 15 Puntos';
+      document.getElementById('res-b3').classList.add('hidden');
+      updateLiveScore();
+    }
+
+    // =========================================================
+    // BAHAGI 4: KAHALAGAHAN NG KULTURA — KULAYAN ANG PUSO (10)
+    // =========================================================
+    const heartQuestions = [
+      { q: "1. Gumagamit ng magagalang na salita tulad ng \"po\" at \"opo\" kapag nakikipag-usap sa nakatatanda.", shouldColor: true },
+      { q: "2. Pinagtatawanan ang katutubong sayaw at kasuotan ng ibang pangkat-etniko.", shouldColor: false },
+      { q: "3. Nagmamano sa lolo at lola pagdating sa bahay.", shouldColor: true },
+      { q: "4. Nakikilahok at tumutulong sa mga gawain sa komunidad sa pamamagitan ng bayanihan.", shouldColor: true },
+      { q: "5. Ikinahihiya ang pagsasalita ng sariling wika o diyalekto.", shouldColor: false },
+      { q: "6. Masayang tinatanggap ang mga bisita sa bahay at inaalok sila ng meryenda.", shouldColor: true },
+      { q: "7. Nagbibigay ng tulong o donasyon sa mga kapitbahay na nasalanta ng bagyo at baha.", shouldColor: true },
+      { q: "8. Sinisira ang mga lumang bantayog at makasaysayang lugar sa komunidad.", shouldColor: false },
+      { q: "9. Masayang nakikiisa sa mga pagdiriwang at pista sa sariling barangay.", shouldColor: true },
+      { q: "10. Nakikiramay at dumadalaw sa kamag-anak o kaibigang namatayan.", shouldColor: true }
+    ];
+    let heartStates = new Array(10).fill(false);
+
+    function toggleHeart(idx) {
+      playTone('click');
+      heartStates[idx] = !heartStates[idx];
+      const btn = document.getElementById(`heart-btn-${idx}`);
+      btn.classList.remove('heart-pop');
+      void btn.offsetWidth;
+      btn.classList.add('heart-pop');
+
+      if (heartStates[idx]) {
+        btn.textContent = '❤️';
+        btn.classList.add('border-rose-500', 'bg-rose-100');
+        btn.classList.remove('border-slate-300', 'bg-white');
+      } else {
+        btn.textContent = '🤍';
+        btn.classList.remove('border-rose-500', 'bg-rose-100');
+        btn.classList.add('border-slate-300', 'bg-white');
+      }
+    }
+
+    function renderBahagi4() {
+      document.getElementById('heart-list').innerHTML = heartQuestions.map((item, idx) => `
+        <div id="heart-card-${idx}" class="p-4 rounded-2xl bg-rose-50/40 border-2 border-rose-200 flex items-center justify-between gap-4 transition">
+          <div class="flex-1">
+            <p class="font-bold text-slate-800 text-base">${item.q}</p>
+            <div id="heart-fb-${idx}" class="hidden mt-1.5 text-sm font-extrabold"></div>
+          </div>
+          <button type="button" id="heart-btn-${idx}" onclick="toggleHeart(${idx})" class="shrink-0 w-14 h-14 rounded-2xl border-2 border-slate-300 bg-white text-3xl flex items-center justify-center shadow-sm hover:scale-105 transition cursor-pointer" title="I-click upang kulayan ng pula ang puso">
+            🤍
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function checkBahagi4(withSound = false) {
+      let pts = 0;
+      heartQuestions.forEach((item, idx) => {
+        const card = document.getElementById(`heart-card-${idx}`);
+        const fb = document.getElementById(`heart-fb-${idx}`);
+        const userVal = heartStates[idx];
+        card.classList.remove('border-rose-200', 'border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+        if (userVal === item.shouldColor) {
+          pts++;
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.classList.add('text-emerald-700');
+          fb.textContent = item.shouldColor
+            ? '🌟 Tama! Dapat kulayan ng pula ang puso (❤️).'
+            : '🌟 Tama! Hindi ito nagpapakita ng pagpapahalaga kaya hindi dapat kulayan (🤍).';
+        } else {
+          card.classList.add('border-rose-400', 'bg-rose-50');
+          fb.classList.add('text-rose-700');
+          fb.textContent = item.shouldColor
+            ? '❌ Mali. Dapat ay kinulayan ng pula ang puso (❤️)!'
+            : '❌ Mali. Hindi ito nagpapakita ng pagpapahalaga kaya dapat ay puti lamang (🤍).';
+        }
+      });
+
+      scores.b4 = pts;
+      document.getElementById('badge-b4').textContent = `${pts} / 10 Puntos`;
+      const res = document.getElementById('res-b4');
+      res.classList.remove('hidden');
+      res.innerHTML = `❤️ Nakuha mo ang <span class="text-xl text-rose-700">${pts} sa 10 puntos</span> sa Bahagi 4 (Kahalagahan ng Kultura)!`;
+      updateLiveScore();
+      if (withSound) {
+        if (pts >= 8) { playTone('success'); launchConfetti(); }
+        else playTone('check');
+      }
+      return pts;
+    }
+
+    function resetBahagi4() {
+      playTone('click');
+      heartStates = new Array(10).fill(false);
+      renderBahagi4();
+      scores.b4 = 0;
+      document.getElementById('badge-b4').textContent = '0 / 10 Puntos';
+      document.getElementById('res-b4').classList.add('hidden');
+      updateLiveScore();
+    }
+
+    // =========================================================
+    // KABUUANG ISKOR MODAL & RESET ALL
+    // =========================================================
+    function openTotalModal() {
+      const s1 = checkBahagi1(false);
+      const s2 = checkBahagi2(false);
+      const s3 = checkBahagi3(false);
+      const s4 = checkBahagi4(false);
+      const total = s1 + s2 + s3 + s4;
+
+      document.getElementById('m-b1').textContent = `${s1} / 6`;
+      document.getElementById('m-b2').textContent = `${s2} / 15`;
+      document.getElementById('m-b3').textContent = `${s3} / 15`;
+      document.getElementById('m-b4').textContent = `${s4} / 10`;
+      document.getElementById('modal-score').textContent = total;
+
+      let stars = '⭐⭐⭐';
+      let title = 'Magandang Simula!';
+      let msg = 'Suriin ang mga sagot na may ekis (❌) at subukan muli para mas tumaas ang iyong iskor!';
+
+      if (total === 46) {
+        stars = '🌟🌟🌟🌟🌟';
+        title = 'PERPEKTONG ISKOR! Napakagaling!';
+        msg = 'Nakuha mo ang lahat ng 46 na tamang sagot! Isa kang tunay na batang Makabansa!';
+        playTone('success');
+        launchConfetti();
+      } else if (total >= 37) {
+        stars = '⭐⭐⭐⭐⭐';
+        title = 'Napakahusay! Astig!';
+        msg = 'Napakataas ng iyong nakuha! Tingnan ang ilang item upang maabot ang 46/46!';
+        playTone('success');
+        launchConfetti();
+      } else if (total >= 25) {
+        stars = '⭐⭐⭐⭐';
+        title = 'Magaling! Ipagpatuloy!';
+        msg = 'Maganda ang iyong ipinakita! Mag-review pa nang kaunti para sa susunod na pagsubok.';
+        playTone('check');
+      } else {
+        playTone('check');
+      }
+
+      document.getElementById('modal-stars').textContent = stars;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      document.getElementById('total-modal').classList.remove('hidden');
+    }
+
+    function closeTotalModal() {
+      playTone('click');
+      document.getElementById('total-modal').classList.add('hidden');
+    }
+
+    function resetAllQuiz() {
+      resetBahagi1();
+      resetBahagi2();
+      resetBahagi3();
+      resetBahagi4();
+      switchTab('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // CONFETTI CELEBRATION ANIMATION
+    // =========================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#2563eb', '#f59e0b', '#10b981', '#e11d48', '#8b5cf6', '#facc15'];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 8
+      }));
+
+      let frame = 0;
+      function draw() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frame < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Initialize Quiz
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBahagi1();
+      renderBahagi2();
+      renderBahagi3();
+      renderBahagi4();
+      updateLiveScore();
+    });
+  </script>
+</body>
+</html>

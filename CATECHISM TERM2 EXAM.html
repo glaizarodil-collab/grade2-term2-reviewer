@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catechism Interactive Quiz — Communion of Saints & Lessons 9–10</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-fun {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Crayon-style Red Box for Part III */
+    .crayon-red-box {
+      border: 4px solid #ef4444;
+      border-radius: 14px 18px 15px 17px / 17px 14px 18px 15px;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), 0 6px 14px rgba(239, 68, 68, 0.22);
+      background-color: #fef2f2;
+      transform: scale(1.04) rotate(-0.8deg);
+    }
+
+    .unboxed-tag {
+      border: 3px dashed #cbd5e1;
+      border-radius: 14px;
+      background-color: #ffffff;
+    }
+
+    /* Promise Box Styling */
+    .promise-box {
+      background: repeating-linear-gradient(
+        45deg,
+        #fffbeb,
+        #fffbeb 12px,
+        #fef3c7 12px,
+        #fef3c7 24px
+      );
+      border: 4px solid #f59e0b;
+      box-shadow: inset 0 2px 10px rgba(245, 158, 11, 0.15), 0 8px 20px rgba(245, 158, 11, 0.15);
+    }
+
+    /* Prayer Blank Pill */
+    .prayer-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      height: 36px;
+      padding: 0 12px;
+      margin: 2px 4px;
+      border-bottom: 3px solid #6366f1;
+      background-color: #eef2ff;
+      border-radius: 10px;
+      font-weight: 800;
+      color: #4338ca;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      vertical-align: middle;
+    }
+    .prayer-blank:hover {
+      background-color: #e0e7ff;
+      transform: translateY(-1px);
+    }
+    .prayer-blank.active-blank {
+      outline: 3px solid #f59e0b;
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+    .prayer-blank.correct-blank {
+      background-color: #dcfce7;
+      border-bottom-color: #16a34a;
+      color: #15803d;
+    }
+    .prayer-blank.wrong-blank {
+      background-color: #fee2e2;
+      border-bottom-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    /* Bounce & Pop Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Live Score Bar -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-indigo-400 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">⛪</span>
+        <div>
+          <span class="font-fun font-bold text-indigo-800 text-base sm:text-lg block leading-tight">
+            Catechism Adventure Quiz
+          </span>
+          <span class="text-xs font-bold text-slate-500 hidden sm:inline">
+            Communion of Saints • Liturgical Year • Lessons 9 &amp; 10
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Score Pills -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="hidden md:flex items-center gap-1.5 text-xs font-extrabold">
+          <span id="mini-p1" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">I: 0/15</span>
+          <span id="mini-p2" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">II: 0/5</span>
+          <span id="mini-p3" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">III: 0/5</span>
+          <span id="mini-p4" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">IV: 0/8</span>
+        </div>
+        <div class="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-4 py-1.5 rounded-full shadow-sm">
+          <span class="text-lg">⭐</span>
+          <span class="font-fun font-bold text-sm sm:text-base">
+            Total Score: <span id="live-total-score">0</span> / 33
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+    <!-- Cheerful Hero Header -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-amber-400 mb-6 relative overflow-hidden">
+      <div class="relative z-10 text-center max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3">
+          <span>✝️ Interactive Reviewer &amp; Test</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold mb-2 drop-shadow-sm">
+          Jesus Forgives My Sins &amp; Communion of Saints
+        </h1>
+        <p class="text-sky-100 text-sm sm:text-base font-semibold">
+          Complete all 4 fun parts below and check your answers to earn stars! 🌟
+        </p>
+      </div>
+    </header>
+
+    <!-- Colorful Section Navigation Tabs -->
+    <nav class="bg-white p-2.5 rounded-2xl shadow-md border-2 border-indigo-100 mb-6 flex flex-wrap gap-2">
+      <button onclick="setView('all')" id="tab-all" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl font-fun font-semibold text-sm sm:text-base bg-indigo-600 text-white shadow transition cursor-pointer">
+        🌈 Show All Parts
+      </button>
+      <button onclick="setView('part1')" id="tab-part1" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl font-fun font-semibold text-sm sm:text-base bg-sky-100 text-sky-800 hover:bg-sky-200 transition cursor-pointer">
+        📘 Part I (15 pts)
+      </button>
+      <button onclick="setView('part2')" id="tab-part2" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl font-fun font-semibold text-sm sm:text-base bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">
+        📦 Part II (5 pts)
+      </button>
+      <button onclick="setView('part3')" id="tab-part3" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl font-fun font-semibold text-sm sm:text-base bg-rose-100 text-rose-800 hover:bg-rose-200 transition cursor-pointer">
+        🖍️ Part III (5 pts)
+      </button>
+      <button onclick="setView('part4')" id="tab-part4" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl font-fun font-semibold text-sm sm:text-base bg-purple-100 text-purple-800 hover:bg-purple-200 transition cursor-pointer">
+        🙏 Part IV (8 pts)
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PART I: MULTIPLE CHOICE (15 POINTS)                       -->
+    <!-- ========================================================= -->
+    <section id="section-part1" class="quiz-section bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-sky-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-sky-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow">📘</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-sky-900">I. Multiple Choice</h2>
+            <p class="text-sm font-semibold text-slate-500">Click the best answer for each of the 15 questions.</p>
+          </div>
+        </div>
+        <span id="badge-part1" class="px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-fun font-bold text-base">
+          Score: 0 / 15
+        </span>
+      </div>
+
+      <div id="mc-questions-list" class="space-y-5"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-sky-100 flex flex-wrap gap-3">
+        <button onclick="checkPart1(true)" class="flex-1 sm:flex-none bg-sky-600 hover:bg-sky-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Check Part I Answers
+        </button>
+        <button onclick="resetPart1()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Reset Part I
+        </button>
+      </div>
+      <div id="result-part1" class="hidden mt-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-300 text-center font-bold text-sky-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART II: CONTRITION IN ACTION — PROMISE BOX (5 POINTS)    -->
+    <!-- ========================================================= -->
+    <section id="section-part2" class="quiz-section bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-amber-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-amber-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow">📦</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-900">II. Contrition in Action</h2>
+            <p class="text-sm font-semibold text-slate-600">
+              Click the button on the children who are <strong>true to their promise</strong> of not doing unkind actions to put their names inside the <strong>Promise Box</strong>!
+            </p>
+          </div>
+        </div>
+        <span id="badge-part2" class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-fun font-bold text-base">
+          Score: 0 / 5
+        </span>
+      </div>
+
+      <!-- Decorated Promise Box Container -->
+      <div class="promise-box rounded-3xl p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-fun font-bold text-amber-900 text-lg flex items-center gap-2">
+            ✨ True Promise Box (Click a name below to move in or out)
+          </span>
+          <span id="promise-box-count" class="text-xs font-extrabold bg-amber-500 text-white px-3 py-1 rounded-full">
+            0 names inside
+          </span>
+        </div>
+        <div id="promise-box-area" class="min-h-[76px] bg-white/80 rounded-2xl border-2 border-dashed border-amber-400 p-3 flex flex-wrap items-center gap-3">
+          <span class="text-slate-400 italic text-sm font-semibold">No names inside the box yet. Read the stories below and add the truthful children!</span>
+        </div>
+      </div>
+
+      <!-- Children Scenario Cards -->
+      <div id="part2-cards" class="space-y-3"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-amber-100 flex flex-wrap gap-3">
+        <button onclick="checkPart2(true)" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Check Part II Answers
+        </button>
+        <button onclick="resetPart2()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Reset Part II
+        </button>
+      </div>
+      <div id="result-part2" class="hidden mt-4 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center font-bold text-amber-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART III: FORGIVENESS AND PEACE — RED CRAYON BOX (5 PTS)  -->
+    <!-- ========================================================= -->
+    <section id="section-part3" class="quiz-section bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-rose-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-rose-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shadow">🖍️</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-rose-900">III. Forgiveness and Peace</h2>
+            <p class="text-sm font-semibold text-slate-600">
+              Jesus forgave a sinful woman and told her to <em>"Go in peace."</em> Click each child's <strong>name tag</strong> to box it with a <span class="text-red-600 font-extrabold">RED crayon</span> if they will be forgiven by Jesus and have a peaceful life!
+            </p>
+          </div>
+        </div>
+        <span id="badge-part3" class="px-4 py-1.5 rounded-full bg-rose-100 text-rose-800 font-fun font-bold text-base">
+          Score: 0 / 5
+        </span>
+      </div>
+
+      <div id="part3-cards" class="space-y-4"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-rose-100 flex flex-wrap gap-3">
+        <button onclick="checkPart3(true)" class="flex-1 sm:flex-none bg-rose-600 hover:bg-rose-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Check Part III Answers
+        </button>
+        <button onclick="resetPart3()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Reset Part III
+        </button>
+      </div>
+      <div id="result-part3" class="hidden mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-center font-bold text-rose-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART IV: PRAYER — I CONFESS (8 POINTS)                    -->
+    <!-- ========================================================= -->
+    <section id="section-part4" class="quiz-section bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-purple-300 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-purple-100">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-2xl shadow">🙏</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-purple-900">IV. Prayer: I Confess</h2>
+            <p class="text-sm font-semibold text-slate-600">
+              Click a word from the <strong>Word Bank</strong> to fill in the highlighted blank (or click a blank to clear it).
+            </p>
+          </div>
+        </div>
+        <span id="badge-part4" class="px-4 py-1.5 rounded-full bg-purple-100 text-purple-800 font-fun font-bold text-base">
+          Score: 0 / 8
+        </span>
+      </div>
+
+      <!-- Clickable Word Bank -->
+      <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 mb-6">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-2.5 flex items-center justify-between">
+          <span>✨ Word Bank (Tap a word to place it)</span>
+          <span class="text-purple-500">8 Words</span>
+        </div>
+        <div id="word-bank-container" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
+      <!-- Prayer Box -->
+      <div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 border-2 border-indigo-200 rounded-3xl p-6 sm:p-8 shadow-inner">
+        <h3 class="font-fun font-bold text-center text-xl text-indigo-900 mb-4">✝️ I Confess</h3>
+        <div id="prayer-text-container" class="text-base sm:text-lg leading-loose font-semibold text-slate-800 text-center sm:text-left max-w-2xl mx-auto"></div>
+      </div>
+
+      <div id="prayer-feedback-list" class="hidden mt-4 space-y-1.5 text-sm font-bold"></div>
+
+      <div class="mt-6 pt-4 border-t-2 border-purple-100 flex flex-wrap gap-3">
+        <button onclick="checkPart4(true)" class="flex-1 sm:flex-none bg-purple-600 hover:bg-purple-700 text-white font-fun font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer">
+          ✅ Check Part IV Answers
+        </button>
+        <button onclick="resetPart4()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold px-5 py-3 rounded-2xl transition cursor-pointer">
+          🔄 Reset Part IV
+        </button>
+      </div>
+      <div id="result-part4" class="hidden mt-4 p-4 rounded-2xl bg-purple-50 border-2 border-purple-300 text-center font-bold text-purple-900"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- FINAL CHECK ENTIRE QUIZ BANNER & SCORE CARD               -->
+    <!-- ========================================================= -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-indigo-400 text-center">
+      <h2 class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-2">Ready to Finish? 🎉</h2>
+      <p class="text-slate-600 font-semibold mb-6">
+        Click the big button below to check all 4 parts at once and see your final stars!
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="checkEntireQuiz()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-fun font-bold text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg transition transform hover:scale-105 active:scale-95 cursor-pointer">
+          🏆 Check Entire Quiz (33 Points)
+        </button>
+        <button onclick="resetEntireQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-fun font-bold text-base px-6 py-4 rounded-2xl transition cursor-pointer">
+          🔄 Start Over
+        </button>
+      </div>
+
+      <!-- Cheerful Final Score Card -->
+      <div id="final-score-card" class="hidden mt-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-sky-100 border-4 border-amber-400 shadow-lg animate-pop">
+        <div id="final-stars" class="text-4xl sm:text-5xl mb-3 tracking-widest">⭐⭐⭐⭐⭐</div>
+        <h3 id="final-title" class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-1">Amazing Job!</h3>
+        <div class="text-4xl sm:text-5xl font-fun font-extrabold text-amber-600 my-3">
+          <span id="final-score-num">0</span> / 33
+        </div>
+        <p id="final-message" class="text-base sm:text-lg font-bold text-slate-700 max-w-xl mx-auto mb-5"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto text-sm font-extrabold">
+          <div class="bg-white rounded-2xl p-3 border-2 border-sky-200 text-sky-800">
+            Part I<br><span id="sum-p1" class="text-lg">0 / 15</span>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border-2 border-amber-200 text-amber-800">
+            Part II<br><span id="sum-p2" class="text-lg">0 / 5</span>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border-2 border-rose-200 text-rose-800">
+            Part III<br><span id="sum-p3" class="text-lg">0 / 5</span>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border-2 border-purple-200 text-purple-800">
+            Part IV<br><span id="sum-p4" class="text-lg">0 / 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // STATE & DATA
+    // =========================================================
+    const scores = { p1: 0, p2: 0, p3: 0, p4: 0 };
+
+    // Part I Data (15 Questions)
+    const part1Data = [
+      {
+        q: "1. What is the important part of the Sacrament of Penance without which there will be no absolution or forgiveness of sins?",
+        opts: ["A. Hospitality", "B. Contrition", "C. Celebration"],
+        ans: 1
+      },
+      {
+        q: "2. What is the Communion of Saints?",
+        opts: [
+          "A. A group of bishops who meet once a year in Rome",
+          "B. The big, worldwide family of God that connects all followers of Jesus",
+          "C. A special prayer recited only on All Souls Day"
+        ],
+        ans: 1
+      },
+      {
+        q: "3. Which dates are celebrated by the Church as All Saints Day and All Souls Day?",
+        opts: [
+          "A. Oct. 31 – All Saints Day; Nov. 1 – All Souls Day",
+          "B. Nov. 1 – All Saints Day; Nov. 2 – All Souls Day",
+          "C. Nov. 2 – All Saints Day; Nov. 3 – All Souls Day"
+        ],
+        ans: 1
+      },
+      {
+        q: "4. Which of the three states of the Church consists of the Saints in Heaven who pray for the Church Militant and Church Penitent?",
+        opts: ["A. The Church Militant", "B. The Church Penitent / Suffering", "C. The Church Triumphant"],
+        ans: 2
+      },
+      {
+        q: "5. Who belongs to the Church Militant, also known as \"saints in training\" or \"saints in progress\"?",
+        opts: [
+          "A. The souls in Purgatory getting a final clean-up in their hearts",
+          "B. You, your family, your friends, and Christians on Earth trying to live like Jesus",
+          "C. The saints who have already finished their lives on Earth"
+        ],
+        ans: 1
+      },
+      {
+        q: "6. What happens to the souls in Purgatory (The Church Penitent / Suffering)?",
+        opts: [
+          "A. They are separated from God's family forever",
+          "B. They died loving God and are getting a final clean-up or polish in their hearts before entering Heaven",
+          "C. They return to Earth to live a second life"
+        ],
+        ans: 1
+      },
+      {
+        q: "7. In \"The Pardon of the Sinful Woman\" (Luke 7:36–50), how did the woman show her love and sorrow at Simon the Pharisee's house?",
+        opts: [
+          "A. She washed His hands with water and gave Him a new cloak",
+          "B. She wet His feet with her tears, wiped them with her hair, kissed them, and anointed them with perfume",
+          "C. She brought bread and fish for all the guests at the table"
+        ],
+        ans: 1
+      },
+      {
+        q: "8. In Jesus' parable to Simon the Pharisee, how much did the two debtors owe the creditor, and who loved the creditor more?",
+        opts: [
+          "A. One owed 500 days' wages and the other owed 50 days' wages; the one forgiven the larger debt loved more",
+          "B. One owed 100 days' wages and the other owed 10 days' wages; the one forgiven less loved more",
+          "C. Both owed 500 days' wages; both loved the creditor equally"
+        ],
+        ans: 0
+      },
+      {
+        q: "9. Through which sacrament do bishops (successors of the apostles) and priests (their collaborators) receive the power to forgive sins in the person of Jesus?",
+        opts: ["A. Sacrament of Baptism", "B. Sacrament of Confirmation", "C. Sacrament of Holy Orders"],
+        ans: 2
+      },
+      {
+        q: "10. What is \"absolution\" in the Sacrament of Penance (also called the Sacrament of Reconciliation)?",
+        opts: [
+          "A. Feeling sorry in our hearts for our mistakes",
+          "B. The act of being forgiven from sin by a priest acting in the person of Jesus",
+          "C. Promising never to play carelessly again"
+        ],
+        ans: 1
+      },
+      {
+        q: "11. What is the Liturgical Year, and when does it begin?",
+        opts: [
+          "A. A regular calendar that begins on January 1 every year",
+          "B. The Church's special calendar telling the story of Jesus' life, death, and resurrection, starting in late November or early December (First Sunday of Advent)",
+          "C. A calendar used only to count the feast days of saints, starting on July 31"
+        ],
+        ans: 1
+      },
+      {
+        q: "12. When is the Solemnity of Our Lord Jesus Christ, King of the Universe (Feast of Christ the King) celebrated?",
+        opts: [
+          "A. On the First Sunday of Advent",
+          "B. On the last Sunday of the liturgical year, immediately preceding the First Sunday of Advent (November 22, 2026)",
+          "C. On November 1, All Saints Day"
+        ],
+        ans: 1
+      },
+      {
+        q: "13. In Lesson 10's Bible story (John 8:1–11), what did Jesus say to the scribes and Pharisees who wanted to stone the sinful woman?",
+        opts: [
+          "A. \"Follow the law of Moses immediately.\"",
+          "B. \"Let the one among you who is without sin be the first to throw a stone at her.\"",
+          "C. \"Your faith has saved you; go in peace.\""
+        ],
+        ans: 1
+      },
+      {
+        q: "14. What did Saint Ignatius of Loyola (Feast Day: July 31, Patron Saint of Soldiers) do after being injured in battle and reading about Jesus and the saints?",
+        opts: [
+          "A. He returned to the army to conquer more cities",
+          "B. He changed his ways, helped the sick and poor, and formed the Society of Jesus (the Jesuits) with his friends",
+          "C. He built a temple in Kiev and united Russia"
+        ],
+        ans: 1
+      },
+      {
+        q: "15. How did Saint Vladimir (Feast Day: July 15, Patron Saint of Russian Catholics) change his life after his conversion in 988?",
+        opts: [
+          "A. He continued worshipping false gods and building pagan temples",
+          "B. He brought Greek missionaries to Russia, led people to Christianity, established charities, and united his country as one Christian nation",
+          "C. He formed the Society of Jesus to travel across Spain"
+        ],
+        ans: 1
+      }
+    ];
+
+    // Part II Data (5 items)
+    const part2Data = [
+      {
+        name: "Elena",
+        emoji: "👧",
+        text: "Elena promised her mother that she will study harder after getting low grades, and now she reviews her lessons every afternoon.",
+        inBoxCorrect: true
+      },
+      {
+        name: "Marco",
+        emoji: "👦",
+        text: "Marco said sorry for pushing his classmate during recess, but the next day he pushed him again.",
+        inBoxCorrect: false
+      },
+      {
+        name: "Sofia",
+        emoji: "👧🏽",
+        text: "Sofia apologized to her sister for breaking her pencil and promised to be more careful, and she now handles her sister's things gently.",
+        inBoxCorrect: true
+      },
+      {
+        name: "Liam",
+        emoji: "👦🏻",
+        text: "Liam told his teacher he would stop talking while the lesson is going on, and he quietly listens in class every day.",
+        inBoxCorrect: true
+      },
+      {
+        name: "Chloe",
+        emoji: "👧🏻",
+        text: "Chloe promised to stop teasing her younger brother, yet she still laughs at him whenever he makes a mistake.",
+        inBoxCorrect: false
+      }
+    ];
+    let part2InBox = [false, false, false, false, false];
+
+    // Part III Data (5 items)
+    const part3Data = [
+      {
+        name: "Gabriel",
+        emoji: "🧑",
+        text: "He cheated on his quiz, felt truly sorry in his heart, confessed his sin to the priest, and promised never to cheat again.",
+        boxedCorrect: true
+      },
+      {
+        name: "Nathan",
+        emoji: "👦",
+        text: "He took his friend's toy without asking, refuses to say sorry, and plans to keep it hidden.",
+        boxedCorrect: false
+      },
+      {
+        name: "Hannah",
+        emoji: "👧",
+        text: "She spoke hurtful words to her mother, prayed the Act of Contrition sincerely, asked for forgiveness, and now speaks respectfully.",
+        boxedCorrect: true
+      },
+      {
+        name: "Lucas",
+        emoji: "👦🏽",
+        text: "He broke a neighbor's flower pot while playing carelessly, admitted his mistake honestly, apologized, and promised to be careful next time.",
+        boxedCorrect: true
+      },
+      {
+        name: "Mia",
+        emoji: "👧🏻",
+        text: "She said \"sorry\" to her classmate just to avoid getting scolded, even though she does not feel sorry at all.",
+        boxedCorrect: false
+      }
+    ];
+    let part3Boxed = [false, false, false, false, false];
+
+    // Part IV Data (8 blanks)
+    const wordBankWords = [
+      "Almighty",
+      "brothers",
+      "done",
+      "grievous",
+      "sinned",
+      "through",
+      "Lord",
+      "Angels"
+    ];
+    const prayerCorrectAnswers = [
+      "Almighty", // 1
+      "brothers", // 2
+      "sinned",   // 3
+      "done",     // 4
+      "through",  // 5
+      "grievous", // 6
+      "Angels",   // 7
+      "Lord"      // 8
+    ];
+    let prayerUserBlanks = new Array(8).fill(null);
+    let activeBlankIndex = 0;
+
+    // =========================================================
+    // NAVIGATION TABS
+    // =========================================================
+    function setView(view) {
+      const sections = ["part1", "part2", "part3", "part4"];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        if (view === "all" || view === sec) {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("ring-4", "ring-indigo-300", "scale-105");
+      });
+      const activeBtn = document.getElementById(`tab-${view}`);
+      if (activeBtn) {
+        activeBtn.classList.add("ring-4", "ring-indigo-300");
+      }
+    }
+
+    // =========================================================
+    // LIVE SCORE UPDATER
+    // =========================================================
+    function updateLiveScoreBoard() {
+      const total = scores.p1 + scores.p2 + scores.p3 + scores.p4;
+      document.getElementById("live-total-score").textContent = total;
+      document.getElementById("mini-p1").textContent = `I: ${scores.p1}/15`;
+      document.getElementById("mini-p2").textContent = `II: ${scores.p2}/5`;
+      document.getElementById("mini-p3").textContent = `III: ${scores.p3}/5`;
+      document.getElementById("mini-p4").textContent = `IV: ${scores.p4}/8`;
+    }
+
+    // =========================================================
+    // RENDER & CHECK PART I: MULTIPLE CHOICE
+    // =========================================================
+    function renderPart1() {
+      const container = document.getElementById("mc-questions-list");
+      container.innerHTML = part1Data.map((item, idx) => `
+        <div id="mc-card-${idx}" class="p-4 sm:p-5 rounded-2xl bg-sky-50/70 border-2 border-sky-200 transition">
+          <p class="font-bold text-slate-800 text-base sm:text-lg mb-3">${item.q}</p>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-sky-400 cursor-pointer transition">
+                <input type="radio" name="mc-q-${idx}" value="${oIdx}" class="mt-1 w-4 h-4 accent-sky-600 cursor-pointer" />
+                <span class="font-semibold text-slate-700 text-sm sm:text-base">${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div id="mc-fb-${idx}" class="hidden mt-3 text-sm font-extrabold"></div>
+        </div>
+      `).join("");
+    }
+
+    function checkPart1(celebrate = false) {
+      let pts = 0;
+      part1Data.forEach((item, idx) => {
+        const card = document.getElementById(`mc-card-${idx}`);
+        const fb = document.getElementById(`mc-fb-${idx}`);
+        const selected = document.querySelector(`input[name="mc-q-${idx}"]:checked`);
+        card.classList.remove("border-sky-200", "border-emerald-500", "bg-emerald-50", "border-rose-400", "bg-rose-50");
+        fb.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+
+        if (selected && parseInt(selected.value, 10) === item.ans) {
+          pts++;
+          card.classList.add("border-emerald-500", "bg-emerald-50");
+          fb.classList.add("text-emerald-700");
+          fb.textContent = "🌟 Great job! That's correct!";
+        } else {
+          card.classList.add("border-rose-400", "bg-rose-50");
+          fb.classList.add("text-rose-700");
+          fb.textContent = `❌ Oops! The correct answer is: ${item.opts[item.ans]}`;
+        }
+      });
+
+      scores.p1 = pts;
+      document.getElementById("badge-part1").textContent = `Score: ${pts} / 15`;
+      const res = document.getElementById("result-part1");
+      res.classList.remove("hidden");
+      res.innerHTML = `📘 You scored <span class="text-xl text-sky-700">${pts} out of 15</span> in Part I!`;
+      updateLiveScoreBoard();
+      if (celebrate && pts >= 12) launchConfetti();
+      return pts;
+    }
+
+    function resetPart1() {
+      renderPart1();
+      scores.p1 = 0;
+      document.getElementById("badge-part1").textContent = "Score: 0 / 15";
+      document.getElementById("result-part1").classList.add("hidden");
+      updateLiveScoreBoard();
+    }
+
+    // =========================================================
+    // RENDER & CHECK PART II: PROMISE BOX
+    // =========================================================
+    function togglePromiseBox(idx) {
+      part2InBox[idx] = !part2InBox[idx];
+      renderPart2();
+    }
+
+    function renderPart2() {
+      const boxArea = document.getElementById("promise-box-area");
+      const countBadge = document.getElementById("promise-box-count");
+      const selectedIndices = part2InBox.map((val, i) => (val ? i : -1)).filter(i => i !== -1);
+
+      countBadge.textContent = `${selectedIndices.length} ${selectedIndices.length === 1 ? "name" : "names"} inside`;
+
+      if (selectedIndices.length === 0) {
+        boxArea.innerHTML = `<span class="text-slate-400 italic text-sm font-semibold">No names inside the box yet. Read the stories below and add the truthful children!</span>`;
+      } else {
+        boxArea.innerHTML = selectedIndices.map(i => `
+          <button type="button" onclick="togglePromiseBox(${i})" class="animate-pop inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-fun font-bold px-4 py-2 rounded-2xl shadow cursor-pointer transition" title="Click to remove from box">
+            <span>${part2Data[i].emoji}</span>
+            <span>${part2Data[i].name}</span>
+            <span class="text-xs bg-white/25 px-1.5 py-0.5 rounded-full">✕</span>
+          </button>
+        `).join("");
+      }
+
+      const cardsContainer = document.getElementById("part2-cards");
+      cardsContainer.innerHTML = part2Data.map((item, idx) => {
+        const isIn = part2InBox[idx];
+        return `
+          <div id="p2-card-${idx}" class="p-4 rounded-2xl border-2 ${isIn ? "border-amber-400 bg-amber-50/70" : "border-slate-200 bg-slate-50"} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl mt-0.5">${item.emoji}</span>
+              <div>
+                <p class="font-semibold text-slate-800 text-sm sm:text-base">
+                  <span class="font-extrabold text-amber-800">${idx + 1}.</span> ${item.text}
+                </p>
+                <div id="p2-fb-${idx}" class="hidden mt-1.5 text-sm font-extrabold"></div>
+              </div>
+            </div>
+            <button type="button" onclick="togglePromiseBox(${idx})" class="shrink-0 px-4 py-2 rounded-xl font-fun font-bold text-sm transition cursor-pointer ${
+              isIn
+                ? "bg-amber-500 text-white hover:bg-amber-600 shadow-sm"
+                : "bg-white border-2 border-amber-400 text-amber-800 hover:bg-amber-100"
+            }">
+              ${isIn ? "📦 In Promise Box ✓" : "➕ Put in Box"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkPart2(celebrate = false) {
+      let pts = 0;
+      part2Data.forEach((item, idx) => {
+        const card = document.getElementById(`p2-card-${idx}`);
+        const fb = document.getElementById(`p2-fb-${idx}`);
+        const userVal = part2InBox[idx];
+        card.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-400", "bg-rose-50");
+        fb.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+
+        if (userVal === item.inBoxCorrect) {
+          pts++;
+          card.classList.add("border-emerald-500", "bg-emerald-50");
+          fb.classList.add("text-emerald-700");
+          fb.textContent = item.inBoxCorrect
+            ? `🌟 Correct! ${item.name} kept the promise and belongs in the box!`
+            : `🌟 Correct! ${item.name} broke the promise and stays outside the box.`;
+        } else {
+          card.classList.add("border-rose-400", "bg-rose-50");
+          fb.classList.add("text-rose-700");
+          fb.textContent = item.inBoxCorrect
+            ? `❌ ${item.name} kept the promise, so ${item.name} should be inside the box.`
+            : `❌ ${item.name} did NOT keep the promise, so ${item.name} should NOT be in the box.`;
+        }
+      });
+
+      scores.p2 = pts;
+      document.getElementById("badge-part2").textContent = `Score: ${pts} / 5`;
+      const res = document.getElementById("result-part2");
+      res.classList.remove("hidden");
+      res.innerHTML = `📦 You scored <span class="text-xl text-amber-700">${pts} out of 5</span> in Part II!`;
+      updateLiveScoreBoard();
+      if (celebrate && pts === 5) launchConfetti();
+      return pts;
+    }
+
+    function resetPart2() {
+      part2InBox = [false, false, false, false, false];
+      renderPart2();
+      scores.p2 = 0;
+      document.getElementById("badge-part2").textContent = "Score: 0 / 5";
+      document.getElementById("result-part2").classList.add("hidden");
+      updateLiveScoreBoard();
+    }
+
+    // =========================================================
+    // RENDER & CHECK PART III: RED CRAYON BOX
+    // =========================================================
+    function toggleRedBox(idx) {
+      part3Boxed[idx] = !part3Boxed[idx];
+      renderPart3();
+    }
+
+    function renderPart3() {
+      const container = document.getElementById("part3-cards");
+      container.innerHTML = part3Data.map((item, idx) => {
+        const isBoxed = part3Boxed[idx];
+        return `
+          <div id="p3-card-${idx}" class="p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center gap-4 transition">
+            <button type="button" onclick="toggleRedBox(${idx})" class="shrink-0 px-5 py-2.5 font-fun font-bold text-lg flex items-center justify-center gap-2 transition cursor-pointer ${
+              isBoxed ? "crayon-red-box text-red-700" : "unboxed-tag text-slate-700 hover:border-red-300"
+            }" title="Click to box or unbox name in RED crayon">
+              <span>${item.emoji}</span>
+              <span>${item.name}</span>
+              ${isBoxed ? '<span class="text-sm">🖍️</span>' : ""}
+            </button>
+            <div class="flex-1">
+              <p class="font-semibold text-slate-800 text-sm sm:text-base">
+                <span class="font-extrabold text-rose-700">${idx + 1}.</span> ${item.text}
+              </p>
+              <div id="p3-fb-${idx}" class="hidden mt-1.5 text-sm font-extrabold"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkPart3(celebrate = false) {
+      let pts = 0;
+      part3Data.forEach((item, idx) => {
+        const card = document.getElementById(`p3-card-${idx}`);
+        const fb = document.getElementById(`p3-fb-${idx}`);
+        const userVal = part3Boxed[idx];
+        card.classList.remove("border-rose-200", "border-emerald-500", "bg-emerald-50", "border-rose-400", "bg-rose-50");
+        fb.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+
+        if (userVal === item.boxedCorrect) {
+          pts++;
+          card.classList.add("border-emerald-500", "bg-emerald-50");
+          fb.classList.add("text-emerald-700");
+          fb.textContent = item.boxedCorrect
+            ? `🌟 Correct! ${item.name} is truly sorry and will receive Jesus' forgiveness and peace!`
+            : `🌟 Correct! ${item.name} is not truly sorry yet, so we do not box ${item.name}'s name.`;
+        } else {
+          card.classList.add("border-rose-400", "bg-rose-50");
+          fb.classList.add("text-rose-700");
+          fb.textContent = item.boxedCorrect
+            ? `❌ ${item.name} was sincerely sorry—box ${item.name}'s name in RED!`
+            : `❌ ${item.name} showed no real contrition—leave ${item.name}'s name unboxed.`;
+        }
+      });
+
+      scores.p3 = pts;
+      document.getElementById("badge-part3").textContent = `Score: ${pts} / 5`;
+      const res = document.getElementById("result-part3");
+      res.classList.remove("hidden");
+      res.innerHTML = `🖍️ You scored <span class="text-xl text-rose-700">${pts} out of 5</span> in Part III!`;
+      updateLiveScoreBoard();
+      if (celebrate && pts === 5) launchConfetti();
+      return pts;
+    }
+
+    function resetPart3() {
+      part3Boxed = [false, false, false, false, false];
+      renderPart3();
+      scores.p3 = 0;
+      document.getElementById("badge-part3").textContent = "Score: 0 / 5";
+      document.getElementById("result-part3").classList.add("hidden");
+      updateLiveScoreBoard();
+    }
+
+    // =========================================================
+    // RENDER & CHECK PART IV: PRAYER — I CONFESS
+    // =========================================================
+    function selectBlank(blankIdx) {
+      if (prayerUserBlanks[blankIdx] !== null) {
+        // Clear this blank so the word returns to the word bank
+        prayerUserBlanks[blankIdx] = null;
+      }
+      activeBlankIndex = blankIdx;
+      renderPart4();
+    }
+
+    function chooseBankWord(word) {
+      // Find target blank: activeBlankIndex if empty, otherwise first empty blank
+      let target = activeBlankIndex;
+      if (target === null || target < 0 || target >= 8 || prayerUserBlanks[target] !== null) {
+        target = prayerUserBlanks.findIndex(w => w === null);
+      }
+      if (target === -1) {
+        // All filled: replace activeBlankIndex
+        target = activeBlankIndex >= 0 ? activeBlankIndex : 0;
+      }
+      prayerUserBlanks[target] = word;
+
+      // Advance activeBlankIndex to next empty blank
+      const nextEmpty = prayerUserBlanks.findIndex(w => w === null);
+      activeBlankIndex = nextEmpty !== -1 ? nextEmpty : -1;
+      renderPart4();
+    }
+
+    function renderPart4() {
+      // Render Word Bank
+      const wbContainer = document.getElementById("word-bank-container");
+      wbContainer.innerHTML = wordBankWords.map(word => {
+        const isUsed = prayerUserBlanks.includes(word);
+        return `
+          <button type="button" onclick="chooseBankWord('${word}')" ${isUsed ? "disabled" : ""} class="px-4 py-2 rounded-xl font-fun font-bold text-sm sm:text-base transition ${
+            isUsed
+              ? "bg-slate-200 text-slate-400 line-through cursor-not-allowed"
+              : "bg-purple-600 hover:bg-purple-700 text-white shadow cursor-pointer transform hover:-translate-y-0.5"
+          }">
+            ${word}
+          </button>
+        `;
+      }).join("");
+
+      // Helper for each blank span
+      const b = (idx) => {
+        const val = prayerUserBlanks[idx];
+        const isActive = activeBlankIndex === idx;
+        return `<span id="prayer-blank-${idx}" onclick="selectBlank(${idx})" class="prayer-blank ${isActive ? "active-blank" : ""}" title="Click to select or clear">
+          ${val ? val : `(${idx + 1}) ______`}
+        </span>`;
+      };
+
+      const prayerContainer = document.getElementById("prayer-text-container");
+      prayerContainer.innerHTML = `
+        <p class="mb-2">I confess to ${b(0)} God</p>
+        <p class="mb-2">and to you, my ${b(1)} and sisters,</p>
+        <p class="mb-2">that I have greatly ${b(2)}</p>
+        <p class="mb-2">in my thoughts and in my words,</p>
+        <p class="mb-2">in what I have ${b(3)},</p>
+        <p class="mb-2">and in what I have failed to do;</p>
+        <p class="mb-2">through my fault, ${b(4)} my fault,</p>
+        <p class="mb-2">through my most ${b(5)} fault;</p>
+        <p class="mb-2">therefore, I ask blessed Mary Ever-Virgin,</p>
+        <p class="mb-2">All the ${b(6)} and Saints,</p>
+        <p class="mb-2">and you, my brothers and sisters,</p>
+        <p>to pray for me to the ${b(7)}, our God.</p>
+      `;
+    }
+
+    function checkPart4(celebrate = false) {
+      let pts = 0;
+      const mistakes = [];
+
+      prayerCorrectAnswers.forEach((correctWord, idx) => {
+        const el = document.getElementById(`prayer-blank-${idx}`);
+        el.classList.remove("active-blank", "correct-blank", "wrong-blank");
+        const userWord = prayerUserBlanks[idx];
+
+        if (userWord && userWord.toLowerCase() === correctWord.toLowerCase()) {
+          pts++;
+          el.classList.add("correct-blank");
+        } else {
+          el.classList.add("wrong-blank");
+          mistakes.push(`Blank (${idx + 1}): You wrote "${userWord || "empty"}" → Correct answer: <strong>${correctWord}</strong>`);
+        }
+      });
+
+      const fbList = document.getElementById("prayer-feedback-list");
+      if (mistakes.length > 0) {
+        fbList.classList.remove("hidden");
+        fbList.innerHTML = mistakes.map(m => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">❌ ${m}</div>`).join("");
+      } else {
+        fbList.classList.remove("hidden");
+        fbList.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-center">🌟 Wonderful! Every word of the prayer "I Confess" is in the right place!</div>`;
+      }
+
+      scores.p4 = pts;
+      document.getElementById("badge-part4").textContent = `Score: ${pts} / 8`;
+      const res = document.getElementById("result-part4");
+      res.classList.remove("hidden");
+      res.innerHTML = `🙏 You scored <span class="text-xl text-purple-700">${pts} out of 8</span> in Part IV!`;
+      updateLiveScoreBoard();
+      if (celebrate && pts === 8) launchConfetti();
+      return pts;
+    }
+
+    function resetPart4() {
+      prayerUserBlanks = new Array(8).fill(null);
+      activeBlankIndex = 0;
+      renderPart4();
+      scores.p4 = 0;
+      document.getElementById("badge-part4").textContent = "Score: 0 / 8";
+      document.getElementById("result-part4").classList.add("hidden");
+      document.getElementById("prayer-feedback-list").classList.add("hidden");
+      updateLiveScoreBoard();
+    }
+
+    // =========================================================
+    // CHECK / RESET ENTIRE QUIZ
+    // =========================================================
+    function checkEntireQuiz() {
+      const s1 = checkPart1(false);
+      const s2 = checkPart2(false);
+      const s3 = checkPart3(false);
+      const s4 = checkPart4(false);
+      const total = s1 + s2 + s3 + s4;
+
+      document.getElementById("sum-p1").textContent = `${s1} / 15`;
+      document.getElementById("sum-p2").textContent = `${s2} / 5`;
+      document.getElementById("sum-p3").textContent = `${s3} / 5`;
+      document.getElementById("sum-p4").textContent = `${s4} / 8`;
+      document.getElementById("final-score-num").textContent = total;
+
+      let stars = "⭐⭐⭐";
+      let title = "Good Effort! Keep Practicing!";
+      let msg = "Review the highlighted corrections above and try again—you're growing in faith every day!";
+
+      if (total === 33) {
+        stars = "🌟🌟🌟🌟🌟";
+        title = "PERFECT SCORE! Super Saint in Training!";
+        msg = "Incredible! You got every single answer right! Jesus is so proud of your hard work!";
+        launchConfetti();
+      } else if (total >= 27) {
+        stars = "⭐⭐⭐⭐⭐";
+        title = "Awesome Job! Shining Star!";
+        msg = "You know your Catechism lessons super well! Check any missed items to reach 33/33!";
+        launchConfetti();
+      } else if (total >= 20) {
+        stars = "⭐⭐⭐⭐";
+        title = "Great Work! Keep It Up!";
+        msg = "You did a great job! Look over the items marked in red to learn even more.";
+      }
+
+      document.getElementById("final-stars").textContent = stars;
+      document.getElementById("final-title").textContent = title;
+      document.getElementById("final-message").textContent = msg;
+
+      const card = document.getElementById("final-score-card");
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetEntireQuiz() {
+      resetPart1();
+      resetPart2();
+      resetPart3();
+      resetPart4();
+      document.getElementById("final-score-card").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================
+    // CELEBRATORY CONFETTI ANIMATION
+    // =========================================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f59e0b", "#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#ef4444"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3.5 + 2.5,
+        speedX: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function animate() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += p.rotSpeed;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 150) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    // Initialize Quiz on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderPart1();
+      renderPart2();
+      renderPart3();
+      renderPart4();
+      updateLiveScoreBoard();
+    });
+  </script>
+</body>
+</html>

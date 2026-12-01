@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAGSUSULIT — Masayang Pagsasanay sa Pagbasa at Wika</title>
+  <style>
+    :root {
+      --bg-sky: #f0f9ff;
+      --bg-sun: #fffbeb;
+      --card-bg: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --secondary: #f59e0b;
+      --secondary-soft: #fef3c7;
+      --accent-purple: #7c3aed;
+      --accent-purple-soft: #ede9fe;
+      --accent-teal: #0d9488;
+      --accent-teal-soft: #ccfbf1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(37, 99, 235, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #bae6fd 0%, transparent 32%),
+        radial-gradient(circle at 90% 12%, #fde68a 0%, transparent 30%),
+        radial-gradient(circle at 85% 85%, #ddd6fe 0%, transparent 35%),
+        var(--bg-sky);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 96px;
+    }
+
+    /* Top Kid-Friendly Header */
+    .hero {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      padding: 28px 20px 36px;
+      border-bottom-left-radius: 32px;
+      border-bottom-right-radius: 32px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "★ ✎ ★ 📖 ★";
+      position: absolute;
+      right: 18px;
+      top: 14px;
+      font-size: 1.1rem;
+      letter-spacing: 6px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .hero h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 680px;
+    }
+
+    /* Student Info & Progress Bar Card */
+    .hud-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-top: -22px;
+      box-shadow: var(--shadow-md);
+      border: 2px solid #e0e7ff;
+      position: relative;
+      z-index: 5;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .hud-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 220px;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kid-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+    }
+
+    .kid-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    .stats-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: var(--bg-sky);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .stat-chip .num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .stat-chip .lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #22c55e, #2563eb, #8b5cf6);
+      transition: width 0.4s ease;
+    }
+
+    /* Quick Section Jump Nav */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 6px;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 22px;
+      box-shadow: var(--shadow-md);
+      border: 2px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 3px dashed #e2e8f0;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sec-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .sec-badge.blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .sec-badge.teal { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+    .sec-badge.purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .sec-badge.amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .section-header .sub-inst {
+      margin: 2px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Story Box */
+    .story-box {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef9c3 100%);
+      border: 2.5px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .story-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .story-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .story-text p {
+      margin: 0 0 12px;
+      font-size: 1.03rem;
+      color: #292524;
+      text-indent: 24px;
+    }
+
+    .story-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-collapsed .story-text {
+      display: none;
+    }
+
+    /* Question Items */
+    .q-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .q-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .q-card.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .q-card.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .q-card.is-partial {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+
+    .q-prompt {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      margin-right: 8px;
+    }
+
+    /* Choices Grid */
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 640px) {
+      .choices-list.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .choices-list.three-col {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .choice-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .choice-option:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .choice-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Blue dot visual indicator inspired by Part I.C */
+    .blue-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #3b82f6;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .choice-option input[type="radio"]:checked + .blue-dot {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .choice-option input[type="radio"]:checked + .blue-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .choice-option.selected-label {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    /* Syllable highlight in II.A #7 and #8 */
+    .syl-hi {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border-bottom: 3px solid #ea580c;
+      font-weight: 900;
+    }
+
+    /* Reference bank box */
+    .bank-box {
+      background: #eef2ff;
+      border: 2px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .bank-box strong {
+      color: #3730a3;
+    }
+
+    .bank-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .bank-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Part II.B Word Input Grid */
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .word-item {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .word-item.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .word-item.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .word-pattern-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pattern-tag {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #4f46e5;
+      background: #e0e7ff;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .hint-mini-btn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-mini-btn:hover {
+      background: #fde68a;
+    }
+
+    .hint-text {
+      font-size: 0.84rem;
+      color: #92400e;
+      background: #fffbeb;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+      border: 1px dashed #f59e0b;
+    }
+
+    .hint-text.show {
+      display: block;
+    }
+
+    /* Feedback Banner inside question */
+    .q-feedback {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .q-feedback.show {
+      display: block;
+    }
+
+    .q-feedback.ok {
+      background: #bbf7d0;
+      color: #14532d;
+    }
+
+    .q-feedback.err {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 0.86rem;
+    }
+
+    /* Score Summary Modal / Card */
+    .result-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 55%, #fefce8 100%);
+      border: 3px solid #6366f1;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    .result-banner.show {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .big-score {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .stars-display {
+      font-size: 1.8rem;
+      letter-spacing: 3px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .breakdown-item {
+      background: #ffffff;
+      border: 2px solid #e0e7ff;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .breakdown-item .b-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .breakdown-item .b-val {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid #cbd5e1;
+      padding: 12px 16px;
+      z-index: 40;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .sticky-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sticky-status {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .sticky-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Toast Message (no alert()) */
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media print {
+      .sticky-bar, .quick-nav, .hint-mini-btn, .download-actions, .hero-top .badge-pill {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        padding-bottom: 0;
+      }
+      .section-card, .hud-card, .result-banner {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Header Hero -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <span class="badge-pill">🌟 PAGSUSULIT SA FILIPINO</span>
+        <span class="badge-pill">📘 Pagbasa &amp; Wika • 35 Aytem</span>
+      </div>
+      <h1>PAGSUSULIT: Pagbasa at Wika</h1>
+      <p>Basahin nang mabuti ang bawat tanong, sagutan ang lahat ng bahagi, at i-click ang <strong>"I-check Lahat"</strong> upang makita ang iyong iskor at ma-download ang resulta!</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Student Name & Progress HUD -->
+    <section class="hud-card" aria-label="Impormasyon ng Mag-aaral at Progreso">
+      <div class="hud-grid">
+        <div class="student-row">
+          <div class="input-group">
+            <label for="studentName">Pangalan ng Mag-aaral</label>
+            <input type="text" id="studentName" class="kid-input" placeholder="Isulat ang iyong buong pangalan..." />
+          </div>
+          <div class="input-group" style="max-width: 190px;">
+            <label for="studentGrade">Baitang / Pangkat</label>
+            <input type="text" id="studentGrade" class="kid-input" placeholder="Hal. Grade 3 - Mabait" />
+          </div>
+        </div>
+
+        <div class="stats-box">
+          <div class="stat-chip">
+            <span class="num" id="answeredCount">0/35</span>
+            <span class="lbl">Nasagutan</span>
+          </div>
+          <div class="stat-chip" style="background: #f0fdf4; border-color: #86efac;">
+            <span class="num" id="liveScore" style="color: #15803d;">—/35</span>
+            <span class="lbl">Iskor</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Progreso sa Pagsusulit</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <nav class="quick-nav" aria-label="Mga Bahagi ng Pagsusulit">
+        <a href="#sec-ia" class="nav-btn">I.A Kuwento</a>
+        <a href="#sec-ib" class="nav-btn">I.B Sanhi at Bunga</a>
+        <a href="#sec-ic" class="nav-btn">I.C Pangunahing Kaisipan</a>
+        <a href="#sec-iia" class="nav-btn">II.A Wika (1–10)</a>
+        <a href="#sec-iib" class="nav-btn">II.B Klaster at Diptonggo</a>
+      </nav>
+    </section>
+
+    <!-- Result Summary Panel (shown after checking) -->
+    <section id="resultBanner" class="result-banner" aria-live="polite">
+      <div class="score-hero">
+        <div>
+          <div class="badge-pill" style="background: #dbeafe; color: #1e40af; border-color: #93c5fd; margin-bottom: 6px;">
+            🎉 TAPOS NA ANG PAGTATAMA!
+          </div>
+          <div class="big-score" id="finalScoreText">0 / 35 (0%)</div>
+          <div id="encouragementText" style="font-size: 1.05rem; font-weight: 700; color: #334155; margin-top: 4px;"></div>
+        </div>
+        <div class="stars-display" id="starsDisplay">☆☆☆☆☆</div>
+      </div>
+
+      <div class="breakdown-grid" id="breakdownGrid"></div>
+
+      <div class="download-actions">
+        <button type="button" class="btn btn-success" onclick="downloadTxtReport()">
+          📄 I-download ang Resulta (.TXT)
+        </button>
+        <button type="button" class="btn btn-primary" onclick="downloadHtmlReport()">
+          🌐 I-download ang Card (.HTML)
+        </button>
+        <button type="button" class="btn btn-amber" onclick="window.print()">
+          🖨️ I-print / I-save bilang PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== I. PAGBASA ==================== -->
+    <section id="sec-ia" class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="sec-badge blue">I.A</div>
+          <div>
+            <h2>I. Pagbasa — A. Mga Mahahalagang Detalye ng Kuwento</h2>
+            <p class="sub-inst">Tukuyin ang inilalarawan ng bawat parirala o pangungusap tungkol sa kuwentong binasa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Card: Si Zaccheus at si Hesus -->
+      <article id="storyCard" class="story-box">
+        <div class="story-header">
+          <h3 class="story-title">📖 Si Zaccheus at si Hesus</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="toggleStoryBtn" onclick="toggleStory()">
+            Itago / Ipakita ang Kuwento
+          </button>
+        </div>
+        <div class="story-text">
+          <p>Sa mataong bayan ng Jerico, may isang mayamang maniningil ng buwis na nagngangalang Zaccheus. Hindi siya gusto ng maraming tao dahil madalas siyang naniningil nang sobra at nandadaya.</p>
+          <p>Isang araw, dumaan si Hesus sa Jerico. Gustong-gusto ni Zaccheus na makita si Hesus, ngunit maliit siya at hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus. Dahil dito, tumakbo siya sa unahan at umakyat sa isang malaking puno ng sikomoro.</p>
+          <p>Pagdating ni Hesus sa tapat ng puno, tumingala Siya at sinabi, "Zaccheus, bumaba ka agad sapagkat kailangan kong tumuloy sa iyong bahay ngayon." Nang marinig ni Zaccheus ang pagtawag ni Hesus, agad siyang bumaba sa puno at masayang pinatuloy si Hesus sa kanyang tahanan.</p>
+          <p>Mula noon, nagbago si Zaccheus. Nais ni Zaccheus na itama ang kanyang mga pagkakamali kaya ibinalik niya nang apat na beses ang sobrang singil sa mga tao at nagbahagi siya ng kalahati ng kanyang kayamanan sa mahihirap. Natutuhan niyang maging tapat, humingi ng tawad, at magmahal sa kapwa.</p>
+        </div>
+      </article>
+
+      <div class="bank-box">
+        <strong>Mga Pagpipilian:</strong>
+        <ul class="bank-list">
+          <li><strong>A.</strong> Tauhan</li>
+          <li><strong>B.</strong> Tagpuan</li>
+          <li><strong>C.</strong> Simula ng Kuwento</li>
+          <li><strong>D.</strong> Gitna ng Kuwento</li>
+          <li><strong>E.</strong> Aral o Mensahe ng Kuwento</li>
+        </ul>
+      </div>
+
+      <div id="questions-ia"></div>
+    </section>
+
+    <!-- ==================== I.B SANHI O BUNGA ==================== -->
+    <section id="sec-ib" class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="sec-badge teal">I.B</div>
+          <div>
+            <h2>I. Pagbasa — B. Sanhi o Bunga</h2>
+            <p class="sub-inst">Basahin ang bawat pangyayari at piliin ang tamang sanhi o bunga upang mabuo ito.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="scrollToStory()">
+          📖 Basahin Muli ang Kuwento
+        </button>
+      </div>
+
+      <div class="bank-box">
+        <strong>Mga Pagpipilian:</strong>
+        <ul class="bank-list">
+          <li><strong>A.</strong> ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap.</li>
+          <li><strong>B.</strong> hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus.</li>
+          <li><strong>C.</strong> nag-aral siyang mabuti gabi-gabi bago ang pagsusulit.</li>
+          <li><strong>D.</strong> nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan.</li>
+          <li><strong>E.</strong> masigla at malusog ang kanyang pangangatawan.</li>
+        </ul>
+      </div>
+
+      <div id="questions-ib"></div>
+    </section>
+
+    <!-- ==================== I.C PANGUNAHING KAISIPAN ==================== -->
+    <section id="sec-ic" class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="sec-badge purple">I.C</div>
+          <div>
+            <h2>I. Pagbasa — C. Pangunahing Kaisipan (Main Idea)</h2>
+            <p class="sub-inst">Piliin ang pangunahing kaisipan ng bawat talata. Pindutin ang bilog (◯) ng tamang sagot.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="questions-ic"></div>
+    </section>
+
+    <!-- ==================== II.A WIKA ==================== -->
+    <section id="sec-iia" class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="sec-badge amber">II.A</div>
+          <div>
+            <h2>II. Wika — A. Uri ng Pangungusap, Kayarian ng Pang-uri, Pantig, Klaster at Diptonggo</h2>
+            <p class="sub-inst">Basahing mabuti ang mga tanong at piliin ang titik ng tamang sagot.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="questions-iia"></div>
+    </section>
+
+    <!-- ==================== II.B KLASTER AT DIPTONGGO ==================== -->
+    <section id="sec-iib" class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="sec-badge blue">II.B</div>
+          <div>
+            <h2>II. Wika — B. Salitang May Klaster at Diptonggo</h2>
+            <p class="sub-inst">Sumulat sa kahon ng salitang nagsisimula sa ibinigay na klaster at salitang nagtatapos sa diptonggo.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bank-box" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+        <div>
+          <strong>1. Salitang Nagsisimula sa Klaster</strong><br />
+          <span style="color: #475569; font-size: 0.9rem;">Isulat ang angkop na salita para sa bawat ibinigay na klaster.</span>
+        </div>
+        <div>
+          <strong>2. Salitang Nagtatapos sa Diptonggo</strong><br />
+          <span style="color: #475569; font-size: 0.9rem;">Isulat ang angkop na salita para sa bawat ibinigay na diptonggo.</span>
+        </div>
+      </div>
+
+      <h3 style="margin: 18px 0 10px; font-size: 1.12rem; color: #1e3a8a;">1. Mga Salitang Nagsisimula sa Klaster</h3>
+      <div id="klaster-grid" class="word-grid"></div>
+
+      <h3 style="margin: 24px 0 10px; font-size: 1.12rem; color: #0f766e;">2. Mga Salitang Nagtatapos sa Diptonggo</h3>
+      <div id="diptonggo-grid" class="word-grid"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-status" id="stickyStatus">Handa ka na ba? Sagutan ang 35 aytem!</div>
+      <div class="sticky-btns">
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetQuiz()">
+          🔄 Ulitin
+        </button>
+        <button type="button" class="btn btn-success btn-sm" onclick="downloadTxtReport()">
+          📥 I-download (.TXT)
+        </button>
+        <button type="button" class="btn btn-primary" onclick="gradeAll(true)">
+          ✅ I-check Lahat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== QUIZ DATA ====================
+    const QUIZ_DATA = {
+      ia: [
+        {
+          id: "ia-1",
+          num: "1",
+          prompt: '"Dapat tayong maging tapat, huwag mandaya, at matutong magbahagi sa kapwa. Kapag nagkamali tayo, dapat tayong magsisi, humingi ng tawad, at sikaping magbago."',
+          options: [
+            { value: "A", label: "A. Tauhan" },
+            { value: "B", label: "B. Tagpuan" },
+            { value: "C", label: "C. Simula ng Kuwento" },
+            { value: "D", label: "D. Gitna ng Kuwento" },
+            { value: "E", label: "E. Aral o Mensahe ng Kuwento" }
+          ],
+          answer: "E",
+          explain: "Ito ang aral o mahahalagang leksyong matututuhan natin sa pagbabago ni Zaccheus."
+        },
+        {
+          id: "ia-2",
+          num: "2",
+          prompt: '"Si Zaccheus na isang mayamang maniningil ng buwis at si Hesus na mapagmahal at mapagpatawad."',
+          options: [
+            { value: "A", label: "A. Tauhan" },
+            { value: "B", label: "B. Tagpuan" },
+            { value: "C", label: "C. Simula ng Kuwento" },
+            { value: "D", label: "D. Gitna ng Kuwento" },
+            { value: "E", label: "E. Aral o Mensahe ng Kuwento" }
+          ],
+          answer: "A",
+          explain: "Sila ang mga pangunahing tauhan na gumaganap sa kuwento."
+        },
+        {
+          id: "ia-3",
+          num: "3",
+          prompt: '"Sa mataong bayan ng Jerico at sa itaas ng malaking puno ng sikomoro."',
+          options: [
+            { value: "A", label: "A. Tauhan" },
+            { value: "B", label: "B. Tagpuan" },
+            { value: "C", label: "C. Simula ng Kuwento" },
+            { value: "D", label: "D. Gitna ng Kuwento" },
+            { value: "E", label: "E. Aral o Mensahe ng Kuwento" }
+          ],
+          answer: "B",
+          explain: "Ipinapakita nito ang tagpuan o lugar kung saan naganap ang mga pangyayari."
+        },
+        {
+          id: "ia-4",
+          num: "4",
+          prompt: '"Umakyat si Zaccheus sa puno ng sikomoro dahil maliit siya at hindi niya makita si Hesus sa dami ng tao."',
+          options: [
+            { value: "A", label: "A. Tauhan" },
+            { value: "B", label: "B. Tagpuan" },
+            { value: "C", label: "C. Simula ng Kuwento" },
+            { value: "D", label: "D. Gitna ng Kuwento" },
+            { value: "E", label: "E. Aral o Mensahe ng Kuwento" }
+          ],
+          answer: "D",
+          explain: "Ito ay pangyayari sa gitna ng kuwento nang dumaan si Hesus at nais siyang makita ni Zaccheus."
+        },
+        {
+          id: "ia-5",
+          num: "5",
+          prompt: '"Nang marinig ni Zaccheus ang pagtawag ni Hesus, agad siyang bumaba sa puno at masayang pinatuloy si Hesus sa kanyang tahanan."',
+          options: [
+            { value: "A", label: "A. Tauhan" },
+            { value: "B", label: "B. Tagpuan" },
+            { value: "C", label: "C. Simula ng Kuwento" },
+            { value: "D", label: "D. Gitna ng Kuwento" },
+            { value: "E", label: "E. Aral o Mensahe ng Kuwento" }
+          ],
+          answer: "D",
+          explain: "Ito ang mahalagang tagpo sa gitna ng kuwento nang tawagin ni Hesus si Zaccheus at tanggapin ito nang masaya."
+        }
+      ],
+
+      ib: [
+        {
+          id: "ib-1",
+          num: "1",
+          prompt: "Nais ni Zaccheus na itama ang kanyang mga pagkakamali kaya ______________________________.",
+          options: [
+            { value: "A", label: "A. ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap." },
+            { value: "B", label: "B. hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus." },
+            { value: "C", label: "C. nag-aral siyang mabuti gabi-gabi bago ang pagsusulit." },
+            { value: "D", label: "D. nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan." },
+            { value: "E", label: "E. masigla at malusog ang kanyang pangangatawan." }
+          ],
+          answer: "A",
+          explain: "Bunga ng pagnanais niyang itama ang mali ang pagsasauli nang apat na beses at pagtulong sa mahihirap."
+        },
+        {
+          id: "ib-2",
+          num: "2",
+          prompt: "Umakyat sa puno ng sikomoro si Zaccheus sapagkat ______________________________.",
+          options: [
+            { value: "A", label: "A. ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap." },
+            { value: "B", label: "B. hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus." },
+            { value: "C", label: "C. nag-aral siyang mabuti gabi-gabi bago ang pagsusulit." },
+            { value: "D", label: "D. nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan." },
+            { value: "E", label: "E. masigla at malusog ang kanyang pangangatawan." }
+          ],
+          answer: "B",
+          explain: "Sanhi ito kung bakit siya umakyat sa puno—dahil hindi siya makakita sa dami ng tao."
+        },
+        {
+          id: "ib-3",
+          num: "3",
+          prompt: "Nakakuha ng mataas na marka si Marco dahil ______________________________.",
+          options: [
+            { value: "A", label: "A. ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap." },
+            { value: "B", label: "B. hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus." },
+            { value: "C", label: "C. nag-aral siyang mabuti gabi-gabi bago ang pagsusulit." },
+            { value: "D", label: "D. nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan." },
+            { value: "E", label: "E. masigla at malusog ang kanyang pangangatawan." }
+          ],
+          answer: "C",
+          explain: "Ang pag-aaral nang mabuti gabi-gabi ang dahilan (sanhi) ng mataas niyang marka."
+        },
+        {
+          id: "ib-4",
+          num: "4",
+          prompt: "Basang-basa si Carlo pag-uwi sa bahay kung kaya ______________________________. (Paalala: Piliin ang sanhi kung bakit siya nabasa.)",
+          options: [
+            { value: "A", label: "A. ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap." },
+            { value: "B", label: "B. hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus." },
+            { value: "C", label: "C. nag-aral siyang mabuti gabi-gabi bago ang pagsusulit." },
+            { value: "D", label: "D. nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan." },
+            { value: "E", label: "E. masigla at malusog ang kanyang pangangatawan." }
+          ],
+          answer: "D",
+          explain: "Nakalimutan niya ang kanyang payong nang bumuhos ang malakas na ulan."
+        },
+        {
+          id: "ib-5",
+          num: "5",
+          prompt: "Kumakain ng masusustansyang gulay at prutas si Ana kaya ______________________________.",
+          options: [
+            { value: "A", label: "A. ibinalik niya nang apat na beses ang sobrang singil at nagbahagi siya sa mahihirap." },
+            { value: "B", label: "B. hindi siya makakita nang maayos sa kapal ng mga taong nakapaligid kay Hesus." },
+            { value: "C", label: "C. nag-aral siyang mabuti gabi-gabi bago ang pagsusulit." },
+            { value: "D", label: "D. nakalimutan niyang dalhin ang kanyang payong nang bumuhos ang malakas na ulan." },
+            { value: "E", label: "E. masigla at malusog ang kanyang pangangatawan." }
+          ],
+          answer: "E",
+          explain: "Bunga ng pagkain ng masusustansyang pagkain ang pagiging masigla at malusog."
+        }
+      ],
+
+      ic: [
+        {
+          id: "ic-1",
+          num: "1",
+          prompt: "Si Mia ay mahilig sa hardin. Araw-araw niyang dinidiligan ang mga halaman at tinatanggal ang mga damo. Masaya siya tuwing nakikita niyang tumutubo at namumunga ang kanyang mga tanim.",
+          options: [
+            { value: "A", label: "Mahilig maglaro si Mia sa labas ng bahay." },
+            { value: "B", label: "Si Mia ay mahilig sa paghahalaman at pag-aalaga ng mga tanim." },
+            { value: "C", label: "Maraming damo sa likod-bahay nina Mia." }
+          ],
+          answer: "B",
+          explain: "Ang buong talata ay tungkol sa pagkahilig ni Mia sa paghahalaman at pag-aalaga ng mga tanim."
+        },
+        {
+          id: "ic-2",
+          num: "2",
+          prompt: "Ang paghuhugas ng kamay gamit ang sabon at malinis na tubig ay nakatutulong upang mapatay ang mga mikrobyo. Dapat gawin ito bago kumain at pagkatapos gumamit ng palikuran. Sa ganitong paraan, maiiwasan natin ang pagkakasakit.",
+          options: [
+            { value: "A", label: "Mahalaga ang paghuhugas ng kamay upang makaiwas sa sakit." },
+            { value: "B", label: "Masarap kumain kapag malinis ang plato." },
+            { value: "C", label: "Dapat laging maglaro sa malinis na tubig." }
+          ],
+          answer: "A",
+          explain: "Ipinapakita ng talata ang kahalagahan ng paghuhugas ng kamay upang hindi magkasakit."
+        },
+        {
+          id: "ic-3",
+          num: "3",
+          prompt: "Maagang gumising si Tatay upang magtrabaho sa bukid. Nagtatanim siya ng palay at gulay upang may makain ang buong pamilya. Kahit mainit ang araw, masipag pa rin siyang nagtatrabaho.",
+          options: [
+            { value: "A", label: "Mainit ang sikat ng araw sa bukid." },
+            { value: "B", label: "Masipag magtrabaho si Tatay sa bukid para sa kanyang pamilya." },
+            { value: "C", label: "Maraming tanim na gulay sa palengke." }
+          ],
+          answer: "B",
+          explain: "Ang pangunahing diwa ay ang kasipagan ni Tatay sa pagtatrabaho sa bukid para sa pamilya."
+        },
+        {
+          id: "ic-4",
+          num: "4",
+          prompt: "Ang mga aso ay tapat na kaibigan ng tao. Binabantayan nila ang ating tahanan laban sa masasamang loob. Nagbibigay din sila ng saya at aliw sa mga batang nakikipaglaro sa kanila.",
+          options: [
+            { value: "A", label: "Ang mga aso ay tapat na bantay at mabuting kaibigan ng tao." },
+            { value: "B", label: "Takot ang mga bata sa malalaking aso." },
+            { value: "C", label: "Mahilig matulog ang mga aso sa loob ng bahay." }
+          ],
+          answer: "A",
+          explain: "Binibigyang-diin ng talata na ang aso ay tapat na bantay at mabuting kaibigan ng tao."
+        },
+        {
+          id: "ic-5",
+          num: "5",
+          prompt: "Tuwing Sabado, nagtutulungan ang mag-anak ni Mang Jose sa paglilinis ng bahay. Si Nanay ang nagluluto, si Ate ang nagwawalis, at si Bunso ang nagpupunas ng mesa. Mabilis nilang natatapos ang gawain dahil sa pagkakaisa.",
+          options: [
+            { value: "A", label: "Masarap magluto si Nanay tuwing Sabado." },
+            { value: "B", label: "Nagtutulungan ang mag-anak sa paglilinis kaya mabilis natatapos ang gawain." },
+            { value: "C", label: "Si Bunso lamang ang naglilinis sa bahay." }
+          ],
+          answer: "B",
+          explain: "Ang pagtutulungan at pagkakaisa ng mag-anak ang pangunahing kaisipan ng talata."
+        }
+      ],
+
+      iia: [
+        {
+          id: "iia-1",
+          num: "1",
+          prompt: "Anong uri ng pangungusap ang ginagamit sa pag-uutos o pakikiusap?",
+          options: [
+            { value: "A", label: "A. Padamdam" },
+            { value: "B", label: "B. Pautos at Pakiusap" },
+            { value: "C", label: "C. Pasalaysay" }
+          ],
+          answer: "B",
+          explain: "Ang pangungusap na pautos o pakiusap ay nag-uutos o nakikiusap na gawin ang isang bagay."
+        },
+        {
+          id: "iia-2",
+          num: "2",
+          prompt: "Alin sa mga sumusunod ang pangungusap na pakiusap?",
+          options: [
+            { value: "A", label: "A. Pakibuksan po ang pinto para kay Lola." },
+            { value: "B", label: "B. Isara mo agad ang bintana!" },
+            { value: "C", label: "C. Yehey! Dumating na si Tatay!" }
+          ],
+          answer: "A",
+          explain: "Gumagamit ito ng magalang na pakiusap na 'Pakibuksan po'."
+        },
+        {
+          id: "iia-3",
+          num: "3",
+          prompt: '"Naku! Napakalakas ng kulog at kidlat!" Anong uri ng pangungusap ito?',
+          options: [
+            { value: "A", label: "A. Pautos" },
+            { value: "B", label: "B. Pakiusap" },
+            { value: "C", label: "C. Padamdam" }
+          ],
+          answer: "C",
+          explain: "Nagpapahayag ito ng matinding damdamin (gulat/takot) at nagtatapos sa tandang padamdam (!)."
+        },
+        {
+          id: "iia-4",
+          num: "4",
+          prompt: "Ano ang kayarian ng pang-uring <em>malinis</em> na binubuo ng salitang-ugat na <em>linis</em> at panlaping <em>ma-</em>?",
+          options: [
+            { value: "A", label: "A. Payak" },
+            { value: "B", label: "B. Maylapi" },
+            { value: "C", label: "C. Tambalan" }
+          ],
+          answer: "B",
+          explain: "Maylapi ang tawag sa salitang binubuo ng salitang-ugat at panlapi (ma- + linis = malinis)."
+        },
+        {
+          id: "iia-5",
+          num: "5",
+          prompt: "Alin sa mga sumusunod ang pang-uring payak (salitang-ugat lamang)?",
+          options: [
+            { value: "A", label: "A. masipag" },
+            { value: "B", label: "B. mabait" },
+            { value: "C", label: "C. puti" }
+          ],
+          answer: "C",
+          explain: "Ang 'puti' ay salitang-ugat lamang (payak), samantalang may panlaping 'ma-' ang masipag at mabait."
+        },
+        {
+          id: "iia-6",
+          num: "6",
+          prompt: "Alin sa mga sumusunod ang pang-uring maylapi?",
+          options: [
+            { value: "A", label: "A. matamis" },
+            { value: "B", label: "B. luma" },
+            { value: "C", label: "C. bago" }
+          ],
+          answer: "A",
+          explain: "Ang 'matamis' ay may unlaping 'ma-' at salitang-ugat na 'tamis'."
+        },
+        {
+          id: "iia-7",
+          num: "7",
+          prompt: 'Ano ang pormasyon ng pantig na may salungguhit sa salitang <span class="syl-hi">is</span>-da?',
+          options: [
+            { value: "A", label: "A. PK (Patinig-Katinig)" },
+            { value: "B", label: "B. KP (Katinig-Patinig)" },
+            { value: "C", label: "C. KPK (Katinig-Patinig-Katinig)" }
+          ],
+          answer: "A",
+          explain: "Ang 'is' ay binubuo ng patinig (i) at katinig (s) kaya ito ay PK."
+        },
+        {
+          id: "iia-8",
+          num: "8",
+          prompt: 'Ano ang pormasyon ng pantig na may salungguhit sa salitang <span class="syl-hi">bun</span>-dok?',
+          options: [
+            { value: "A", label: "A. P (Patinig)" },
+            { value: "B", label: "B. PK (Patinig-Katinig)" },
+            { value: "C", label: "C. KPK (Katinig-Patinig-Katinig)" }
+          ],
+          answer: "C",
+          explain: "Ang 'bun' ay may katinig (b), patinig (u), at katinig (n) kaya ito ay KPK."
+        },
+        {
+          id: "iia-9",
+          num: "9",
+          prompt: "Alin sa mga sumusunod na salita ang may klaster?",
+          options: [
+            { value: "A", label: "A. bahay" },
+            { value: "B", label: "B. trumpo" },
+            { value: "C", label: "C. halaman" }
+          ],
+          answer: "B",
+          explain: "May kambal-katinig o klaster na 'tr' ang salitang 'trumpo'."
+        },
+        {
+          id: "iia-10",
+          num: "10",
+          prompt: "Alin sa mga sumusunod na salita ang may diptonggo?",
+          options: [
+            { value: "A", label: "A. apoy" },
+            { value: "B", label: "B. libro" },
+            { value: "C", label: "C. plato" }
+          ],
+          answer: "A",
+          explain: "Nagtatapos sa '-oy' (patinig + malapatinig na y) ang salitang 'apoy'."
+        }
+      ],
+
+      klaster: [
+        {
+          id: "kl-1",
+          num: "1",
+          pattern: "tr",
+          placeholder: "Hal. tren, trumpo...",
+          examples: ["tren", "trumpo", "traysikel", "troso", "trak", "trapiko", "tropeo"],
+          hint: "Halimbawa: tren, trumpo, traysikel, troso"
+        },
+        {
+          id: "kl-2",
+          num: "2",
+          pattern: "pl",
+          placeholder: "Hal. plato, plantsa...",
+          examples: ["plato", "plantsa", "plauta", "plastik", "plano", "plorera", "pluma"],
+          hint: "Halimbawa: plato, plantsa, plauta, plastik"
+        },
+        {
+          id: "kl-3",
+          num: "3",
+          pattern: "br",
+          placeholder: "Hal. braso, bruha...",
+          examples: ["braso", "bruha", "brotsa", "brilyante", "brodkast", "brisket"],
+          hint: "Halimbawa: braso, bruha, brotsa, brilyante"
+        },
+        {
+          id: "kl-4",
+          num: "4",
+          pattern: "kl",
+          placeholder: "Hal. klima, klase...",
+          examples: ["klima", "klase", "klorin", "klip", "klasiko", "klero"],
+          hint: "Halimbawa: klima, klase, klip"
+        },
+        {
+          id: "kl-5",
+          num: "5",
+          pattern: "pr",
+          placeholder: "Hal. prutas, premyo...",
+          examples: ["prutas", "premyo", "prinsesa", "prisyo", "pritong", "prito", "proyekto", "programa"],
+          hint: "Halimbawa: prutas, premyo, prinsesa, prito"
+        }
+      ],
+
+      diptonggo: [
+        {
+          id: "dp-1",
+          num: "1",
+          pattern: "-aw",
+          suffix: "aw",
+          placeholder: "Hal. araw, ilaw...",
+          examples: ["araw", "ilaw", "sayaw", "sigaw", "langaw", "galaw", "sabaw", "kalabaw", "dilaw", "ginaw"],
+          hint: "Halimbawa: araw, ilaw, sayaw, sigaw, langaw"
+        },
+        {
+          id: "dp-2",
+          num: "2",
+          pattern: "-iw",
+          suffix: "iw",
+          placeholder: "Hal. aliw, giliw...",
+          examples: ["aliw", "giliw", "baliw", "sisiw", "agiw", "bitiw", "paliw", "salisiw", "kasiw"],
+          hint: "Halimbawa: aliw, giliw, baliw, sisiw, agiw"
+        },
+        {
+          id: "dp-3",
+          num: "3",
+          pattern: "-oy",
+          suffix: "oy",
+          placeholder: "Hal. kahoy, apoy...",
+          examples: ["kahoy", "apoy", "baboy", "unggoy", "langoy", "tuloy", "daloy", "kulay-oy", "totoy", "oy"],
+          hint: "Halimbawa: kahoy, apoy, baboy, unggoy, langoy"
+        },
+        {
+          id: "dp-4",
+          num: "4",
+          pattern: "-uy",
+          suffix: "uy",
+          placeholder: "Hal. aruy, kasuy...",
+          examples: ["aruy", "kasuy", "baduy", "tsapsuy", "amuy", "babuy", "uy"],
+          hint: "Halimbawa: aruy, kasuy, baduy, tsapsuy"
+        },
+        {
+          id: "dp-5",
+          num: "5",
+          pattern: "-ay",
+          suffix: "ay",
+          placeholder: "Hal. bahay, gulay...",
+          examples: ["bahay", "gulay", "kamay", "kulay", "nanay", "tatay", "buhay", "palay", "sabay", "tinapay"],
+          hint: "Halimbawa: bahay, gulay, kamay, kulay, nanay"
+        }
+      ]
+    };
+
+    const TOTAL_ITEMS = 35; // 5 + 5 + 5 + 10 + 5 + 5
+    let lastReportData = null;
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderMcqList(containerId, items, layoutClass = "") {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map(q => {
+        const optionsHtml = q.options.map(opt => `
+          <label class="choice-option" id="lbl-${q.id}-${opt.value}" onclick="selectChoice('${q.id}', '${opt.value}')">
+            <input type="radio" name="${q.id}" value="${opt.value}" onchange="onProgressChange()" />
+            <span class="blue-dot" aria-hidden="true"></span>
+            <span>${opt.label}</span>
+          </label>
+        `).join("");
+
+        return `
+          <div class="q-card" id="card-${q.id}">
+            <p class="q-prompt"><span class="q-num">${q.num}</span>${q.prompt}</p>
+            <div class="choices-list ${layoutClass}">
+              ${optionsHtml}
+            </div>
+            <div class="q-feedback" id="fb-${q.id}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderKlasterInputs() {
+      const container = document.getElementById("klaster-grid");
+      container.innerHTML = QUIZ_DATA.klaster.map(item => `
+        <div class="word-item" id="card-${item.id}">
+          <div class="word-pattern-row">
+            <span class="pattern-tag">${item.num}. ${item.pattern} →</span>
+          </div>
+          <input
+            type="text"
+            id="input-${item.id}"
+            class="kid-input"
+            placeholder="Isulat ang sagot..."
+            oninput="onProgressChange()"
+            autocomplete="off"
+          />
+          <div class="q-feedback" id="fb-${item.id}"></div>
+        </div>
+      `).join("");
+    }
+
+    function renderDiptonggoInputs() {
+      const container = document.getElementById("diptonggo-grid");
+      container.innerHTML = QUIZ_DATA.diptonggo.map(item => `
+        <div class="word-item" id="card-${item.id}">
+          <div class="word-pattern-row">
+            <span class="pattern-tag">${item.num}. ${item.pattern} →</span>
+          </div>
+          <input
+            type="text"
+            id="input-${item.id}"
+            class="kid-input"
+            placeholder="Isulat ang sagot..."
+            oninput="onProgressChange()"
+            autocomplete="off"
+          />
+          <div class="q-feedback" id="fb-${item.id}"></div>
+        </div>
+      `).join("");
+    }
+
+    function selectChoice(qId, val) {
+      const radio = document.querySelector(`input[name="${qId}"][value="${val}"]`);
+      if (radio) {
+        radio.checked = true;
+      }
+      // Highlight selected option label
+      const allLabels = document.querySelectorAll(`[id^="lbl-${qId}-"]`);
+      allLabels.forEach(lbl => lbl.classList.remove("selected-label"));
+      const activeLbl = document.getElementById(`lbl-${qId}-${val}`);
+      if (activeLbl) {
+        activeLbl.classList.add("selected-label");
+      }
+      onProgressChange();
+    }
+
+    function toggleHint(hintId) {
+      const el = document.getElementById(hintId);
+      if (el) el.classList.toggle("show");
+    }
+
+    function toggleStory() {
+      const card = document.getElementById("storyCard");
+      const btn = document.getElementById("toggleStoryBtn");
+      card.classList.toggle("story-collapsed");
+      btn.textContent = card.classList.contains("story-collapsed")
+        ? "Ipakita ang Kuwento"
+        : "Itago ang Kuwento";
+    }
+
+    function scrollToStory() {
+      const card = document.getElementById("storyCard");
+      card.classList.remove("story-collapsed");
+      document.getElementById("toggleStoryBtn").textContent = "Itago ang Kuwento";
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3200);
+    }
+
+    // ==================== PROGRESS TRACKING ====================
+    function countAnswered() {
+      let answered = 0;
+      const allMcq = [...QUIZ_DATA.ia, ...QUIZ_DATA.ib, ...QUIZ_DATA.ic, ...QUIZ_DATA.iia];
+      allMcq.forEach(q => {
+        if (document.querySelector(`input[name="${q.id}"]:checked`)) {
+          answered++;
+        }
+      });
+      [...QUIZ_DATA.klaster, ...QUIZ_DATA.diptonggo].forEach(item => {
+        const val = (document.getElementById(`input-${item.id}`)?.value || "").trim();
+        if (val.length > 0) answered++;
+      });
+      return answered;
+    }
+
+    function onProgressChange() {
+      const ans = countAnswered();
+      const pct = Math.round((ans / TOTAL_ITEMS) * 100);
+      document.getElementById("answeredCount").textContent = `${ans}/${TOTAL_ITEMS}`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("stickyStatus").textContent =
+        ans === TOTAL_ITEMS
+          ? "🌟 Kumpleto na ang 35 sagot! Handa nang i-check!"
+          : `Nasagutan mo na ang ${ans} sa ${TOTAL_ITEMS} na aytem (${pct}%).`;
+    }
+
+    // ==================== WORD CHECKER (II.B) ====================
+    function normalizeWord(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z-]/g, "")
+        .trim();
+    }
+
+    function isVowel(ch) {
+      return ["a", "e", "i", "o", "u"].includes(ch);
+    }
+
+    function checkKlasterWord(rawInput, item) {
+      const clean = normalizeWord(rawInput).replace(/-/g, "");
+      if (!clean) {
+        return { valid: false, reason: "Walang isinulat na salita." };
+      }
+      // Must start with exact cluster followed by a vowel (standard Filipino onset cluster)
+      if (!clean.startsWith(item.pattern) || clean.length < item.pattern.length + 2) {
+        return {
+          valid: false,
+          reason: `Dapat nagsisimula sa klaster na "${item.pattern}-" at may kasunod na patinig.`
+        };
+      }
+      const afterCluster = clean[item.pattern.length];
+      if (!isVowel(afterCluster)) {
+        return {
+          valid: false,
+          reason: `Pagkatapos ng "${item.pattern}", dapat ay may patinig (a, e, i, o, u).`
+        };
+      }
+      // Reject obvious keyboard mash (3+ identical letters in a row or no vowel anywhere)
+      if (/(.)\1\1/.test(clean) || !/[aeiou]/.test(clean)) {
+        return {
+          valid: false,
+          reason: `Subukan ang wastong salitang nagsisimula sa "${item.pattern}-".`
+        };
+      }
+      return {
+        valid: true,
+        reason: `Mahusay! Ang "${rawInput.trim()}" ay may panimulang klaster na "${item.pattern}-".`
+      };
+    }
+
+    function checkDiptonggoWord(rawInput, item) {
+      const clean = normalizeWord(rawInput).replace(/-/g, "");
+      if (!clean) {
+        return { valid: false, reason: "Walang isinulat na salita." };
+      }
+      const suf = item.suffix; // e.g., "aw", "iw", "oy", "uy", "ay"
+      // Diphthong is vowel + w or y at the end of a syllable/word
+      if (!clean.endsWith(suf) || clean.length < suf.length + 1) {
+        return {
+          valid: false,
+          reason: `Dapat nagtatapos sa diptonggong "-${suf}".`
+        };
+      }
+      if (/(.)\1\1/.test(clean)) {
+        return {
+          valid: false,
+          reason: `Subukan ang tamang baybay ng salitang nagtatapos sa "-${suf}".`
+        };
+      }
+      return {
+        valid: true,
+        reason: `Magaling! Ang "${rawInput.trim()}" ay nagtatapos sa diptonggong "-${suf}".`
+      };
+    }
+
+    // ==================== AUTOMATIC GRADING ====================
+    function gradeAll(scrollToResult = false) {
+      let scoreIA = 0;
+      let scoreIB = 0;
+      let scoreIC = 0;
+      let scoreIIA = 0;
+      let scoreKlaster = 0;
+      let scoreDiptonggo = 0;
+
+      const detailLog = [];
+
+      const gradeMcqGroup = (items, groupName, addScoreFn) => {
+        items.forEach(q => {
+          const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+          const userVal = selected ? selected.value : "";
+          const card = document.getElementById(`card-${q.id}`);
+          const fb = document.getElementById(`fb-${q.id}`);
+          card.classList.remove("is-correct", "is-wrong");
+
+          const isRight = userVal === q.answer;
+          if (isRight) {
+            addScoreFn(1);
+            card.classList.add("is-correct");
+            fb.className = "q-feedback show ok";
+            fb.textContent = `✓ Tama! (${q.answer}) — ${q.explain}`;
+          } else {
+            card.classList.add("is-wrong");
+            fb.className = "q-feedback show err";
+            fb.textContent = userVal
+              ? `✗ Hindi tama (Pinili mo: ${userVal}). Tamang sagot: ${q.answer}. ${q.explain}`
+              : `✗ Walang napili. Tamang sagot: ${q.answer}. ${q.explain}`;
+          }
+
+          detailLog.push({
+            section: groupName,
+            num: q.num,
+            prompt: q.prompt.replace(/<[^>]+>/g, ""),
+            userAnswer: userVal || "(Walang sagot)",
+            correctAnswer: q.answer,
+            isCorrect: isRight
+          });
+        });
+      };
+
+      gradeMcqGroup(QUIZ_DATA.ia, "I.A Kuwento", s => { scoreIA += s; });
+      gradeMcqGroup(QUIZ_DATA.ib, "I.B Sanhi o Bunga", s => { scoreIB += s; });
+      gradeMcqGroup(QUIZ_DATA.ic, "I.C Pangunahing Kaisipan", s => { scoreIC += s; });
+      gradeMcqGroup(QUIZ_DATA.iia, "II.A Wika", s => { scoreIIA += s; });
+
+      QUIZ_DATA.klaster.forEach(item => {
+        const raw = document.getElementById(`input-${item.id}`).value.trim();
+        const card = document.getElementById(`card-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        card.classList.remove("is-correct", "is-wrong");
+
+        const res = checkKlasterWord(raw, item);
+        if (res.valid) {
+          scoreKlaster++;
+          card.classList.add("is-correct");
+          fb.className = "q-feedback show ok";
+          fb.textContent = `✓ ${res.reason}`;
+        } else {
+          card.classList.add("is-wrong");
+          fb.className = "q-feedback show err";
+          fb.textContent = `✗ ${res.reason}`;
+        }
+
+        detailLog.push({
+          section: "II.B.1 Klaster",
+          num: item.num,
+          prompt: `Klaster na ${item.pattern}-`,
+          userAnswer: raw || "(Walang sagot)",
+          correctAnswer: item.examples.slice(0, 3).join(", "),
+          isCorrect: res.valid
+        });
+      });
+
+      QUIZ_DATA.diptonggo.forEach(item => {
+        const raw = document.getElementById(`input-${item.id}`).value.trim();
+        const card = document.getElementById(`card-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        card.classList.remove("is-correct", "is-wrong");
+
+        const res = checkDiptonggoWord(raw, item);
+        if (res.valid) {
+          scoreDiptonggo++;
+          card.classList.add("is-correct");
+          fb.className = "q-feedback show ok";
+          fb.textContent = `✓ ${res.reason}`;
+        } else {
+          card.classList.add("is-wrong");
+          fb.className = "q-feedback show err";
+          fb.textContent = `✗ ${res.reason}`;
+        }
+
+        detailLog.push({
+          section: "II.B.2 Diptonggo",
+          num: item.num,
+          prompt: `Diptonggo na ${item.pattern}`,
+          userAnswer: raw || "(Walang sagot)",
+          correctAnswer: item.examples.slice(0, 3).join(", "),
+          isCorrect: res.valid
+        });
+      });
+
+      const totalScore = scoreIA + scoreIB + scoreIC + scoreIIA + scoreKlaster + scoreDiptonggo;
+      const pct = Math.round((totalScore / TOTAL_ITEMS) * 100);
+
+      document.getElementById("liveScore").textContent = `${totalScore}/${TOTAL_ITEMS}`;
+      document.getElementById("finalScoreText").textContent = `${totalScore} / ${TOTAL_ITEMS} (${pct}%)`;
+
+      let msg = "Patuloy na magsanay! Kaya mo iyan!";
+      let stars = "★☆☆☆☆";
+      if (pct >= 90) {
+        msg = "Napakahusay! Isang tunay na kampeon sa Pagbasa at Wika!";
+        stars = "★★★★★";
+      } else if (pct >= 75) {
+        msg = "Magaling ang iyong ginawa! Konti na lang at perpekto na!";
+        stars = "★★★★☆";
+      } else if (pct >= 60) {
+        msg = "Ayos! Magandang simula—basahin ang mga paliwanag upang lalong gumaling.";
+        stars = "★★★☆☆";
+      } else if (pct >= 40) {
+        msg = "May nasagutan ka nang tama! Balikan ang kuwento at mga gabay.";
+        stars = "★★☆☆☆";
+      }
+
+      document.getElementById("encouragementText").textContent = msg;
+      document.getElementById("starsDisplay").textContent = stars;
+
+      document.getElementById("breakdownGrid").innerHTML = `
+        <div class="breakdown-item"><div class="b-title">I.A Kuwento</div><div class="b-val">${scoreIA} / 5</div></div>
+        <div class="breakdown-item"><div class="b-title">I.B Sanhi/Bunga</div><div class="b-val">${scoreIB} / 5</div></div>
+        <div class="breakdown-item"><div class="b-title">I.C Kaisipan</div><div class="b-val">${scoreIC} / 5</div></div>
+        <div class="breakdown-item"><div class="b-title">II.A Wika</div><div class="b-val">${scoreIIA} / 10</div></div>
+        <div class="breakdown-item"><div class="b-title">II.B.1 Klaster</div><div class="b-val">${scoreKlaster} / 5</div></div>
+        <div class="breakdown-item"><div class="b-title">II.B.2 Diptonggo</div><div class="b-val">${scoreDiptonggo} / 5</div></div>
+      `;
+
+      const banner = document.getElementById("resultBanner");
+      banner.classList.add("show");
+
+      const studentName = document.getElementById("studentName").value.trim() || "Mag-aaral";
+      const studentGrade = document.getElementById("studentGrade").value.trim() || "Hindi nakasaad";
+      const dateStr = new Date().toLocaleString("tl-PH");
+
+      lastReportData = {
+        studentName,
+        studentGrade,
+        dateStr,
+        totalScore,
+        totalItems: TOTAL_ITEMS,
+        pct,
+        msg,
+        stars,
+        breakdown: {
+          ia: `${scoreIA}/5`,
+          ib: `${scoreIB}/5`,
+          ic: `${scoreIC}/5`,
+          iia: `${scoreIIA}/10`,
+          klaster: `${scoreKlaster}/5`,
+          diptonggo: `${scoreDiptonggo}/5`
+        },
+        details: detailLog
+      };
+
+      showToast(`Natapos ang pagwawasto! Iskor mo: ${totalScore}/${TOTAL_ITEMS} (${pct}%)`);
+
+      if (scrollToResult) {
+        banner.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    // ==================== DOWNLOADABLE REPORTS ====================
+    function ensureReportReady() {
+      if (!lastReportData) {
+        gradeAll(false);
+      }
+      return lastReportData;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Na-download na ang ${filename}!`);
+      } catch (err) {
+        showToast("May naganap na isyu sa pag-download.");
+      }
+    }
+
+    function downloadTxtReport() {
+      const r = ensureReportReady();
+      const safeName = r.studentName.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "mag_aaral";
+      const lines = [
+        "====================================================",
+        "           PAGSUSULIT SA FILIPINO — RESULTA",
+        "====================================================",
+        `Pangalan : ${r.studentName}`,
+        `Baitang  : ${r.studentGrade}`,
+        `Petsa    : ${r.dateStr}`,
+        `Kabuuang Iskor : ${r.totalScore} / ${r.totalItems} (${r.pct}%) ${r.stars}`,
+        `Puna     : ${r.msg}`,
+        "----------------------------------------------------",
+        "ISKOR SA BAWAT BAHAGI:",
+        `  I.A Kuwento               : ${r.breakdown.ia}`,
+        `  I.B Sanhi o Bunga         : ${r.breakdown.ib}`,
+        `  I.C Pangunahing Kaisipan  : ${r.breakdown.ic}`,
+        `  II.A Wika                 : ${r.breakdown.iia}`,
+        `  II.B.1 Klaster            : ${r.breakdown.klaster}`,
+        `  II.B.2 Diptonggo          : ${r.breakdown.diptonggo}`,
+        "----------------------------------------------------",
+        "DETALYE NG MGA SAGOT:",
+        ...r.details.map(d =>
+          `[${d.isCorrect ? "TAMA" : "MALI"}] ${d.section} #${d.num} | Sagot mo: ${d.userAnswer} | Susi/Gabay: ${d.correctAnswer}`
+        ),
+        "===================================================="
+      ];
+      triggerDownload(`resulta_pagsusulit_${safeName}.txt`, lines.join("\n"), "text/plain;charset=utf-8");
+    }
+
+    function downloadHtmlReport() {
+      const r = ensureReportReady();
+      const safeName = r.studentName.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "mag_aaral";
+      const rowsHtml = r.details.map(d => `
+        <tr style="background:${d.isCorrect ? "#f0fdf4" : "#fef2f2"};">
+          <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(d.section)} #${escapeHtml(d.num)}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${escapeHtml(d.prompt)}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${escapeHtml(d.userAnswer)}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${escapeHtml(d.correctAnswer)}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;font-weight:800;color:${d.isCorrect ? "#15803d" : "#b91c1c"};">${d.isCorrect ? "TAMA" : "MALI"}</td>
+        </tr>
+      `).join("");
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resulta ng Pagsusulit — ${escapeHtml(r.studentName)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 24px auto; padding: 16px; color: #1e293b; }
+    .card { border: 2px solid #3b82f6; border-radius: 14px; padding: 20px; background: #f8fafc; margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; color: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: #1e3a8a; color: #fff; padding: 10px; border: 1px solid #1e3a8a; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📘 Resulta ng Pagsusulit sa Filipino</h1>
+    <p><strong>Pangalan:</strong> ${escapeHtml(r.studentName)} &nbsp;|&nbsp; <strong>Baitang:</strong> ${escapeHtml(r.studentGrade)}</p>
+    <p><strong>Petsa:</strong> ${escapeHtml(r.dateStr)}</p>
+    <p style="font-size:1.3rem;"><strong>Kabuuang Iskor:</strong> ${r.totalScore} / ${r.totalItems} (${r.pct}%) ${escapeHtml(r.stars)}</p>
+    <p><em>${escapeHtml(r.msg)}</em></p>
+    <p><strong>Iskor sa Bahagi:</strong> I.A ${r.breakdown.ia} • I.B ${r.breakdown.ib} • I.C ${r.breakdown.ic} • II.A ${r.breakdown.iia} • II.B.1 ${r.breakdown.klaster} • II.B.2 ${r.breakdown.diptonggo}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Bahagi</th>
+        <th>Aytem</th>
+        <th>Sagot Mo</th>
+        <th>Tamang Sagot / Gabay</th>
+        <th>Resulta</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+      triggerDownload(`ulat_pagsusulit_${safeName}.html`, htmlDoc, "text/html;charset=utf-8");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== RESET QUIZ ====================
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"]').forEach(el => {
+        el.checked = false;
+      });
+      document.querySelectorAll(".choice-option").forEach(el => {
+        el.classList.remove("selected-label");
+      });
+      document.querySelectorAll('[id^="input-"]').forEach(el => {
+        el.value = "";
+      });
+      document.querySelectorAll(".q-card, .word-item").forEach(el => {
+        el.classList.remove("is-correct", "is-wrong", "is-partial");
+      });
+      document.querySelectorAll(".q-feedback").forEach(el => {
+        el.className = "q-feedback";
+        el.textContent = "";
+      });
+      document.getElementById("resultBanner").classList.remove("show");
+      document.getElementById("liveScore").textContent = "—/35";
+      lastReportData = null;
+      onProgressChange();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Na-reset na ang pagsusulit. Maaari ka nang sumagot muli!");
+    }
+
+    // ==================== INITIALIZE ====================
+    (function init() {
+      renderMcqList("questions-ia", QUIZ_DATA.ia, "");
+      renderMcqList("questions-ib", QUIZ_DATA.ib, "");
+      renderMcqList("questions-ic", QUIZ_DATA.ic, "");
+      renderMcqList("questions-iia", QUIZ_DATA.iia, "three-col");
+      renderKlasterInputs();
+      renderDiptonggoInputs();
+      onProgressChange();
+    })();
+  </script>
+</body>
+</html>

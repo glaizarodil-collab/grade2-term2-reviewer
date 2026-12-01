@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 2 Math 2nd Term Exam – Interactive Reviewer & Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .scratch-input {
+      width: 2.1rem;
+      height: 1.7rem;
+      font-size: 0.85rem;
+      text-align: center;
+      border-radius: 0.45rem;
+      border: 1.5px dashed #94a3b8;
+      background-color: #fffbeb;
+      color: #b45309;
+      font-weight: 800;
+    }
+    .scratch-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background-color: #fef3c7;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-indigo-50/50 to-amber-50 min-h-screen text-slate-800 pb-20">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-indigo-400">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+            🧮
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl md:text-2xl text-indigo-950 leading-tight">
+              Grade 2 Math 2nd Term Exam – Interactive Reviewer & Quiz
+            </h1>
+            <p class="text-xs sm:text-sm font-bold text-indigo-600">
+              Subtraction • Problem Solving • Patterns • Pictographs & Tally • Multiplication
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl self-start lg:self-auto">
+          <button id="tab-quiz" onclick="switchMode('quiz')" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+            📝 <span>Interactive Quiz (with Auto-Checker)</span>
+          </button>
+          <button id="tab-reviewer" onclick="switchMode('reviewer')" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700">
+            📖 <span>Math Reviewer Notes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="progress-wrapper" class="mt-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-1">
+          <span id="progress-text" class="text-indigo-800">Progress: 0 / 77 Items Answered</span>
+          <span id="progress-pct" class="text-emerald-600">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6">
+
+    <!-- Student Details & Part Filter Bar -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100 mb-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="student-name" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-1">
+            👤 Name
+          </label>
+          <input type="text" id="student-name" placeholder="Enter student's name..."
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm sm:text-base bg-slate-50/50">
+        </div>
+        <div>
+          <label for="exam-date" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-1">
+            📅 Date
+          </label>
+          <input type="date" id="exam-date"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm sm:text-base bg-slate-50/50">
+        </div>
+        <div>
+          <label for="grade-section" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-1">
+            🏫 Grade & Section
+          </label>
+          <input type="text" id="grade-section" placeholder="e.g., Grade 2 – St. Andrew"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm sm:text-base bg-slate-50/50">
+        </div>
+      </div>
+
+      <!-- Part Filter Pills -->
+      <div class="pt-3 border-t border-slate-100">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          🎯 Filter by Exam Part:
+        </span>
+        <div class="flex flex-wrap gap-2" id="filter-pills">
+          <button onclick="setFilter('all')" data-part="all" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition">
+            All Parts (77)
+          </button>
+          <button onclick="setFilter('part1')" data-part="part1" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-900 hover:bg-sky-200 transition">
+            Part I: Subtraction & Expanded Form (10)
+          </button>
+          <button onclick="setFilter('part2')" data-part="part2" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-rose-100 text-rose-900 hover:bg-rose-200 transition">
+            Part II: Problem Solving (10)
+          </button>
+          <button onclick="setFilter('part3')" data-part="part3" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition">
+            Part III: Patterns (10)
+          </button>
+          <button onclick="setFilter('part4')" data-part="part4" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition">
+            Part IV: Pictograph & Tally (10)
+          </button>
+          <button onclick="setFilter('part5')" data-part="part5" class="part-pill px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-purple-100 text-purple-900 hover:bg-purple-200 transition">
+            Part V: Multiplication & Terms (37)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Notification Banner -->
+    <div id="custom-banner" class="hidden mb-6 rounded-2xl p-4 bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold flex items-center justify-between gap-3 shadow-sm animate-pop">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">💡</span>
+        <p id="custom-banner-text" class="text-sm sm:text-base"></p>
+      </div>
+      <button onclick="hideBanner()" class="px-3 py-1 bg-amber-200 hover:bg-amber-300 rounded-xl text-xs sm:text-sm font-extrabold">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- ==================== REVIEWER NOTES VIEW ==================== -->
+    <section id="reviewer-view" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-3xl p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl">📖 Grade 2 Math Reviewer Notes</h2>
+          <p class="text-indigo-100 text-sm sm:text-base mt-1">Study the REMEMBER rules, key definitions, and examples before taking the exam!</p>
+        </div>
+        <button onclick="switchMode('quiz')" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold rounded-2xl shadow-md transition shrink-0">
+          Start Interactive Quiz 📝
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Subtraction Terms & Strategies -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-200">
+          <div class="inline-block px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-extrabold text-xs mb-2">Part I & II Reviewer</div>
+          <h3 class="font-display font-bold text-xl text-slate-900 mb-3">➖ Subtraction Terms & Regrouping</h3>
+          <ul class="space-y-2.5 text-sm sm:text-base text-slate-700">
+            <li class="p-3 rounded-xl bg-sky-50 border border-sky-100">
+              <strong class="text-sky-900">Minuend:</strong> The number from which another number is to be subtracted (the top/starting number).
+            </li>
+            <li class="p-3 rounded-xl bg-sky-50 border border-sky-100">
+              <strong class="text-sky-900">Subtrahend:</strong> The number to be subtracted.
+            </li>
+            <li class="p-3 rounded-xl bg-sky-50 border border-sky-100">
+              <strong class="text-sky-900">Difference:</strong> The result or answer in a subtraction sentence.
+            </li>
+            <li class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+              <strong>Regrouping Tip:</strong> Always start subtracting from the <strong>Ones</strong> place, then <strong>Tens</strong>, then <strong>Hundreds</strong>. When the top digit is smaller than the bottom digit, borrow 1 ten (10 ones) or 1 hundred (10 tens)!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Patterns Reviewer -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-200">
+          <div class="inline-block px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs mb-2">Part III Reviewer</div>
+          <h3 class="font-display font-bold text-xl text-slate-900 mb-3">🔢 Increasing & Decreasing Patterns</h3>
+          <div class="space-y-3 text-sm sm:text-base text-slate-700">
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100">
+              <strong class="text-amber-900">Pattern:</strong> A repeating arrangement of shapes, colors, numbers, letters, or words.
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <strong class="text-emerald-900">📈 Increasing Pattern:</strong> The numbers or items follow a rule and are arranged from <strong>smallest to largest</strong> (e.g., <em>5, 10, 15, 20, 25</em>).
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+              <strong class="text-rose-900">📉 Decreasing Pattern:</strong> The numbers or items follow a rule and are arranged from <strong>largest to smallest</strong> (e.g., <em>50, 45, 40, 35, 30</em>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Pictograph & Tally Sheet Reviewer -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-200 md:col-span-2">
+          <div class="inline-block px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs mb-2">Part IV & V-F/G Reviewer</div>
+          <h3 class="font-display font-bold text-xl text-slate-900 mb-3">📊 Pictographs, Tally Sheets & Data Terms</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm text-slate-700">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <strong class="text-emerald-900 block mb-1">Pictograph</strong>
+              A representation of data or a set of values using images or symbols.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <strong class="text-emerald-900 block mb-1">Scale</strong>
+              Like a key that shows what the image or symbol stands for and the number it represents.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <strong class="text-emerald-900 block mb-1">Data</strong>
+              A collection of information gathered by questioning, observation, or measurement.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <strong class="text-emerald-900 block mb-1">Inference</strong>
+              An educated guess made through observation.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-100">
+              <strong class="text-teal-900 block mb-1">Survey</strong>
+              A list of questions that you ask a group of people to find out what they think or do about something.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-100">
+              <strong class="text-teal-900 block mb-1">Tally Sheet</strong>
+              A simple and useful tool for keeping track of counts or frequencies of items or events.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-100">
+              <strong class="text-teal-900 block mb-1">Tally Marks</strong>
+              Lines grouped by <strong>fives</strong> for easy counting to record the number of items or responses.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-100">
+              <strong class="text-teal-900 block mb-1">Category & Frequency</strong>
+              <strong>Category:</strong> Group or classification (e.g., "Favorite Subjects").<br>
+              <strong>Frequency:</strong> The "Total" or number of times an item appears.
+            </div>
+          </div>
+        </div>
+
+        <!-- Multiplication Strategies Reviewer -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-200 md:col-span-2">
+          <div class="inline-block px-3 py-1 rounded-xl bg-purple-100 text-purple-800 font-extrabold text-xs mb-2">Part V Reviewer</div>
+          <h3 class="font-display font-bold text-xl text-slate-900 mb-3">✖️ Ways to Show Multiplication</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm text-slate-700">
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <strong class="text-purple-900 block mb-1">1. Repeated Addition</strong>
+              Adding the same number repeatedly.<br>
+              <em>Example:</em> 9 + 9 + 9 = <strong>3 × 9 = 27</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <strong class="text-purple-900 block mb-1">2. Equal Groups</strong>
+              Counting groups with the same number of objects.<br>
+              <em>Example:</em> 5 groups of 4 = <strong>5 × 4 = 20</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <strong class="text-purple-900 block mb-1">3. Arrays</strong>
+              Objects arranged in equal rows and columns.<br>
+              <em>Example:</em> 4 rows of 7 = <strong>4 × 7 = 28</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <strong class="text-purple-900 block mb-1">4. Number Line</strong>
+              Skip-counting jumps on a number line.<br>
+              <em>Example:</em> 4 jumps of 2 = <strong>4 × 2 = 8</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <strong class="text-purple-900 block mb-1">5. Commutative Property</strong>
+              Changing the order of factors does not change the product.<br>
+              <em>Example:</em> <strong>3 × 9 = 9 × 3</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE QUIZ VIEW ==================== -->
+    <section id="quiz-view" class="space-y-8">
+
+      <!-- Score Summary Card (Revealed on Check) -->
+      <div id="score-card" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-400 animate-pop">
+        <div class="text-center max-w-3xl mx-auto">
+          <div id="score-emoji" class="text-5xl sm:text-6xl mb-2">🏆</div>
+          <h2 id="score-heading" class="font-display font-bold text-2xl sm:text-3xl text-indigo-950">Great Job!</h2>
+          <p id="score-subtext" class="text-slate-600 font-bold text-sm sm:text-base mt-1"></p>
+
+          <div class="my-5 inline-flex items-center gap-5 bg-gradient-to-r from-emerald-50 via-sky-50 to-indigo-50 px-8 py-4 rounded-3xl border-2 border-emerald-200">
+            <div>
+              <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Total Score</span>
+              <span id="final-score" class="font-display font-bold text-4xl sm:text-5xl text-emerald-600">0 / 77</span>
+            </div>
+            <div class="h-12 w-0.5 bg-slate-200"></div>
+            <div>
+              <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Percentage</span>
+              <span id="final-percent" class="font-display font-bold text-3xl sm:text-4xl text-indigo-600">0%</span>
+            </div>
+          </div>
+
+          <div id="part-breakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-left mt-2"></div>
+
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button onclick="resetAll()" class="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold rounded-2xl shadow-md transition">
+              🔄 Reset & Try Again
+            </button>
+            <button id="jump-mistake-btn" onclick="scrollToMistake()" class="hidden px-6 py-3 bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold rounded-2xl transition">
+              🔍 Jump to First Mistake
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PART I ==================== -->
+      <div class="exam-part bg-white rounded-3xl shadow-md border-2 border-sky-200 overflow-hidden" data-part="part1">
+        <div class="bg-gradient-to-r from-sky-500 to-blue-600 p-5 sm:p-6 text-white">
+          <h2 class="font-display font-bold text-xl sm:text-2xl">Part I: Subtracting 3-Digit Numbers (10 Items)</h2>
+          <p class="text-sky-100 font-bold text-xs sm:text-sm mt-0.5">Part I-A: Vertical Subtraction with Regrouping • Part I-B: Expanded Form Subtraction</p>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-8">
+          <!-- Part I-A -->
+          <div>
+            <div class="bg-sky-50 p-4 rounded-2xl border-l-4 border-sky-500 mb-4">
+              <h3 class="font-display font-bold text-lg text-sky-950">Part I-A: Subtracting 3-Digit Numbers with Regrouping (Items 1–6)</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-600">Directions: Find the difference. Use the yellow boxes on top as your regrouping scratchpad, then enter the final difference below the line.</p>
+            </div>
+            <div id="part1a-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Part I-B -->
+          <div>
+            <div class="bg-sky-50 p-4 rounded-2xl border-l-4 border-indigo-500 mb-4">
+              <h3 class="font-display font-bold text-lg text-indigo-950">Part I-B: Subtracting 3-Digit Numbers Using Expanded Form (Items 7–10)</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-600">Directions: Expand the numbers, show the regrouped values, and then subtract to find the difference.</p>
+            </div>
+
+            <!-- Exact Example Box -->
+            <div class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 mb-5 overflow-x-auto">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-400 text-amber-950 font-extrabold text-xs uppercase mb-2">Example</span>
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-800 space-y-1 min-w-[480px]">
+                <div class="grid grid-cols-12 items-center gap-1">
+                  <span class="col-span-2 text-right pr-2">551 =</span>
+                  <span class="col-span-4 bg-white px-2 py-1 rounded border border-amber-200 text-center">500 + 50 + 1</span>
+                  <span class="col-span-1 text-center">=</span>
+                  <span class="col-span-5 bg-white px-2 py-1 rounded border border-amber-200 text-center">500 + 40 + 11</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-1">
+                  <span class="col-span-2 text-right pr-2">- 328 =</span>
+                  <span class="col-span-4 bg-white px-2 py-1 rounded border border-amber-200 text-center">300 + 20 + 8</span>
+                  <span class="col-span-1 text-center">=</span>
+                  <span class="col-span-5 bg-white px-2 py-1 rounded border border-amber-200 text-center">- (300 + 20 + 8)</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-1 pt-1 border-t-2 border-amber-400">
+                  <span class="col-span-7"></span>
+                  <span class="col-span-3 bg-emerald-100 text-emerald-900 px-2 py-1 rounded text-center">200 + 20 + 3</span>
+                  <span class="col-span-2 font-extrabold text-emerald-700 pl-2">= 223</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="part1b-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PART II ==================== -->
+      <div class="exam-part bg-white rounded-3xl shadow-md border-2 border-rose-200 overflow-hidden" data-part="part2">
+        <div class="bg-gradient-to-r from-rose-500 to-pink-600 p-5 sm:p-6 text-white">
+          <h2 class="font-display font-bold text-xl sm:text-2xl">Part II: Problem Solving Involving Subtraction (10 Items)</h2>
+          <p class="text-rose-100 font-bold text-xs sm:text-sm mt-0.5">Read each word problem carefully and choose or type the correct answer.</p>
+        </div>
+        <div id="part2-list" class="p-5 sm:p-6 space-y-4"></div>
+      </div>
+
+      <!-- ==================== PART III ==================== -->
+      <div class="exam-part bg-white rounded-3xl shadow-md border-2 border-amber-200 overflow-hidden" data-part="part3">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 p-5 sm:p-6 text-white">
+          <h2 class="font-display font-bold text-xl sm:text-2xl">Part III: Increasing and Decreasing Patterns (10 Items)</h2>
+          <p class="text-amber-100 font-bold text-xs sm:text-sm mt-0.5">Select the missing term AND choose whether the pattern is Increasing or Decreasing.</p>
+        </div>
+        <div id="part3-list" class="p-5 sm:p-6 space-y-4"></div>
+      </div>
+
+      <!-- ==================== PART IV ==================== -->
+      <div class="exam-part bg-white rounded-3xl shadow-md border-2 border-emerald-200 overflow-hidden" data-part="part4">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-5 sm:p-6 text-white">
+          <h2 class="font-display font-bold text-xl sm:text-2xl">Part IV: Reading a Pictograph & Tally Sheet (10 Items)</h2>
+          <p class="text-emerald-100 font-bold text-xs sm:text-sm mt-0.5">Study the Pictograph and Tally Sheet carefully before answering the questions.</p>
+        </div>
+        <div id="part4-content" class="p-5 sm:p-6 space-y-8"></div>
+      </div>
+
+      <!-- ==================== PART V ==================== -->
+      <div class="exam-part bg-white rounded-3xl shadow-md border-2 border-purple-200 overflow-hidden" data-part="part5">
+        <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-5 sm:p-6 text-white">
+          <h2 class="font-display font-bold text-xl sm:text-2xl">Part V: Multiplying Numbers & Math Vocabulary (37 Items)</h2>
+          <p class="text-purple-100 font-bold text-xs sm:text-sm mt-0.5">Sections A, B1, B2, C, D, E, F (True/False), and G (Definitions)</p>
+        </div>
+        <div id="part5-content" class="p-5 sm:p-6 space-y-8"></div>
+      </div>
+
+      <!-- Bottom Check & Reset Action Bar -->
+      <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-indigo-200 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="checkAllAnswers()" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-lg sm:text-xl rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+          ✅ Check All Answers & View Score
+        </button>
+        <button onclick="resetAll()" class="w-full sm:w-auto px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base sm:text-lg rounded-2xl transition flex items-center justify-center gap-2">
+          🔄 Reset Quiz
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EXAM DATA DEFINITIONS
+    // =========================================================================
+
+    // Part I-A: 6 Vertical 3-Digit Subtraction Problems with Regrouping
+    const part1AData = [
+      { id: 'p1a_1', num: 1, top: 742, bot: 368, ans: 374, regroupNote: '742 → 6 hundreds, 13 tens, 12 ones' },
+      { id: 'p1a_2', num: 2, top: 615, bot: 249, ans: 366, regroupNote: '615 → 5 hundreds, 10 tens, 15 ones' },
+      { id: 'p1a_3', num: 3, top: 830, bot: 475, ans: 355, regroupNote: '830 → 7 hundreds, 12 tens, 10 ones' },
+      { id: 'p1a_4', num: 4, top: 904, bot: 538, ans: 366, regroupNote: '904 → 8 hundreds, 9 tens, 14 ones' },
+      { id: 'p1a_5', num: 5, top: 521, bot: 187, ans: 334, regroupNote: '521 → 4 hundreds, 11 tens, 11 ones' },
+      { id: 'p1a_6', num: 6, top: 763, bot: 489, ans: 274, regroupNote: '763 → 6 hundreds, 15 tens, 13 ones' }
+    ];
+
+    // Part I-B: Expanded Form Subtraction (Items 7-10)
+    const part1BData = [
+      {
+        id: 'p1b_7', num: 7, top: 867, bot: 588,
+        expTop: [800, 60, 7], regTop: [700, 150, 17],
+        expBot: [500, 80, 8], regBot: [500, 80, 8],
+        resExp: [200, 70, 9], ans: 279
+      },
+      {
+        id: 'p1b_8', num: 8, top: 926, bot: 658,
+        expTop: [900, 20, 6], regTop: [800, 110, 16],
+        expBot: [600, 50, 8], regBot: [600, 50, 8],
+        resExp: [200, 60, 8], ans: 268
+      },
+      {
+        id: 'p1b_9', num: 9, top: 835, bot: 368,
+        expTop: [800, 30, 5], regTop: [700, 120, 15],
+        expBot: [300, 60, 8], regBot: [300, 60, 8],
+        resExp: [400, 60, 7], ans: 467
+      },
+      {
+        id: 'p1b_10', num: 10, top: 678, bot: 593,
+        expTop: [600, 70, 8], regTop: [500, 170, 8],
+        expBot: [500, 90, 3], regBot: [500, 90, 3],
+        resExp: [0, 80, 5], ans: 85
+      }
+    ];
+
+    // Part II: Problem Solving Involving Subtraction (1-10)
+    const part2Data = [
+      {
+        id: 'p2_1', num: 1, type: 'mc',
+        story: 'Aling Rosa made 320 suman in the morning. She sold 185 suman at the public market. How many suman were left?',
+        question: '1. What is asked in the problem?',
+        options: [
+          'The number of suman left',
+          'The number of suman made in the morning',
+          'The number of suman sold at the market'
+        ],
+        ans: 'The number of suman left'
+      },
+      {
+        id: 'p2_2', num: 2, type: 'mc',
+        story: 'Maya collected 450 seashells at the beach. She gave 175 seashells to her cousin. How many seashells does Maya have now?',
+        question: '2. What are the given facts?',
+        options: [
+          '450 seashells collected and 175 seashells given away',
+          '450 cousins and 175 beaches',
+          '625 seashells in total'
+        ],
+        ans: '450 seashells collected and 175 seashells given away'
+      },
+      {
+        id: 'p2_3', num: 3, type: 'mc',
+        story: 'A baker prepared 510 ensaymada for an order. During delivery, 68 ensaymada were squished. How many good ensaymada were left?',
+        question: '3. What operation should be used?',
+        options: ['Subtraction', 'Addition', 'Multiplication'],
+        ans: 'Subtraction'
+      },
+      {
+        id: 'p2_4', num: 4, type: 'mc',
+        story: 'There are 640 seats in the school auditorium. During the program, 485 seats were occupied. How many seats were empty?',
+        question: '4. Choose the correct number sentence:',
+        options: [
+          '640 - 485 = N',
+          '640 + 485 = N',
+          '485 - 640 = N'
+        ],
+        ans: '640 - 485 = N'
+      },
+      {
+        id: 'p2_5', num: 5, type: 'num', prefix: '₱',
+        story: '5. Solve: Father had ₱800 in his wallet. He spent ₱465 on electricity bills. How much money was left with him?',
+        ans: 335, solution: '₱800 - ₱465 = ₱335'
+      },
+      {
+        id: 'p2_6', num: 6, type: 'num', suffix: 'seedlings',
+        story: '6. Solve: Grade 2 learners planted 530 seedlings in the garden. Grade 1 learners planted 375 seedlings. How many more seedlings did Grade 2 plant than Grade 1?',
+        ans: 155, solution: '530 - 375 = 155 seedlings'
+      },
+      {
+        id: 'p2_7', num: 7, type: 'num', suffix: 'bananas',
+        story: '7. Solve: Mang Berto picked 802 ripe bananas from his backyard. He sold 549 bananas to a neighbor. How many bananas were not sold?',
+        ans: 253, solution: '802 - 549 = 253 bananas'
+      },
+      {
+        id: 'p2_8', num: 8, type: 'num', suffix: 'boxes',
+        story: '8. Solve: A barangay health center received 725 boxes of vitamins. If 468 boxes were already distributed to families, how many boxes remain in the center?',
+        ans: 257, solution: '725 - 468 = 257 boxes'
+      },
+      {
+        id: 'p2_9', num: 9, type: 'num', prefix: '₱',
+        story: '9. Solve: Sofia wants to buy a new school bag that costs ₱750. She has saved ₱485 from her allowance. How much more money does she need to buy the bag?',
+        ans: 265, solution: '₱750 - ₱485 = ₱265'
+      },
+      {
+        id: 'p2_10', num: 10, type: 'num', suffix: 'flyers',
+        story: '10. Solve: Out of 950 flyers printed for the clean-up drive, 684 flyers were handed out. How many flyers were not handed out?',
+        ans: 266, solution: '950 - 684 = 266 flyers'
+      }
+    ];
+
+    // Part III: Increasing and Decreasing Patterns (1-10)
+    const part3Data = [
+      { id: 'p3_1', num: 1, seq: ['5', '10', '15', '___', '25'], options: ['18', '20', '22'], ansTerm: '20', ansType: 'Increasing' },
+      { id: 'p3_2', num: 2, seq: ['50', '45', '40', '___', '30'], options: ['35', '38', '42'], ansTerm: '35', ansType: 'Decreasing' },
+      { id: 'p3_3', num: 3, seq: ['▲', '▲▲', '▲▲▲', '___', '▲▲▲▲▲'], options: ['▲▲', '▲▲▲▲', '▲▲▲▲▲▲'], ansTerm: '▲▲▲▲', ansType: 'Increasing' },
+      { id: 'p3_4', num: 4, seq: ['●●●●●', '●●●●', '●●●', '___', '●'], options: ['●●', '●●●●', '●'], ansTerm: '●●', ansType: 'Decreasing' },
+      { id: 'p3_5', num: 5, seq: ['A', 'AB', 'ABC', '___', 'ABCDE'], options: ['ABD', 'ABCD', 'BCDE'], ansTerm: 'ABCD', ansType: 'Increasing' },
+      { id: 'p3_6', num: 6, seq: ['ZZZZZ', 'ZZZZ', 'ZZZ', '___', 'Z'], options: ['ZZ', 'ZZZZ', 'YY'], ansTerm: 'ZZ', ansType: 'Decreasing' },
+      { id: 'p3_7', num: 7, seq: ['B', 'D', 'F', '___', 'J'], options: ['G', 'H', 'I'], ansTerm: 'H', ansType: 'Increasing' },
+      { id: 'p3_8', num: 8, seq: ['GO', 'GO GO', 'GO GO GO', '___'], options: ['GO', 'GO GO', 'GO GO GO GO'], ansTerm: 'GO GO GO GO', ansType: 'Increasing' },
+      { id: 'p3_9', num: 9, seq: ['cat cat cat cat', 'cat cat cat', '___', 'cat'], options: ['cat cat', 'cat cat cat cat', 'dog dog'], ansTerm: 'cat cat', ansType: 'Decreasing' },
+      { id: 'p3_10', num: 10, seq: ['100', '90', '80', '___', '60'], options: ['75', '70', '85'], ansTerm: '70', ansType: 'Decreasing' }
+    ];
+
+    // Part IV: Pictograph & Tally Sheet (10 items)
+    const part4PictoQuestions = [
+      { id: 'p4_p1', num: 1, q: '1. What is the title of the pictograph?', options: ['Books Read by Grade 2 Pupils in a Month', 'Favorite Sports of Grade 2 Pupils', 'Books Sold in the Bookstore'], ans: 'Books Read by Grade 2 Pupils in a Month' },
+      { id: 'p4_p2', num: 2, q: '2. How many books does each 📚 symbol stand for?', options: ['1 book', '3 books', '5 books'], ans: '3 books' },
+      { id: 'p4_p3', num: 3, q: '3. Who read the most number of books?', options: ['Liam', 'Chloe', 'Sofia'], ans: 'Chloe' },
+      { id: 'p4_p4', num: 4, q: '4. Who read the least number of books?', options: ['Noah', 'Lucas', 'Liam'], ans: 'Noah' },
+      { id: 'p4_p5', num: 5, q: '5. How many books did Liam read? (Hint: 5 symbols × 3 books each)', options: ['5 books', '12 books', '15 books'], ans: '15 books' }
+    ];
+
+    const part4TallyQuestions = [
+      { id: 'p4_t1', num: 1, q: '1. What is the title of the tally sheet?', options: ['Favorite Sports of Grade 2 – St. Andrew Pupils', 'Books Read by Grade 2 Pupils in a Month', 'Favorite Subjects of Grade 2'], ans: 'Favorite Sports of Grade 2 – St. Andrew Pupils' },
+      { id: 'p4_t2', num: 2, q: '2. Which sport is the most favorite of the Grade 2 – St. Andrew pupils?', options: ['Badminton', 'Basketball', 'Swimming'], ans: 'Basketball' },
+      { id: 'p4_t3', num: 3, q: '3. Which sport has the least number of tally marks?', options: ['Running', 'Swimming', 'Volleyball'], ans: 'Volleyball' },
+      { id: 'p4_t4', num: 4, q: '4. How many pupils chose Swimming as their favorite sport?', options: ['9', '10', '7'], ans: '9' },
+      { id: 'p4_t5', num: 5, q: '5. How many pupils chose Badminton?', options: ['13', '10', '5'], ans: '10' }
+    ];
+
+    // Part V-A: Repeated Addition (1-5)
+    const part5AData = [
+      { id: 'p5a_1', num: 1, expr: '4 + 4 + 4', a: 3, b: 4, prod: 12 },
+      { id: 'p5a_2', num: 2, expr: '5 + 5 + 5 + 5', a: 4, b: 5, prod: 20 },
+      { id: 'p5a_3', num: 3, expr: '2 + 2 + 2 + 2 + 2 + 2', a: 6, b: 2, prod: 12 },
+      { id: 'p5a_4', num: 4, expr: '10 + 10 + 10', a: 3, b: 10, prod: 30 },
+      { id: 'p5a_5', num: 5, expr: '3 + 3 + 3 + 3 + 3', a: 5, b: 3, prod: 15 }
+    ];
+
+    // Part V-B1: Equal Groups (6-10)
+    const part5B1Data = [
+      { id: 'p5b1_6', num: 6, groups: 3, perGroup: 5, prod: 15, emoji: '⭐' },
+      { id: 'p5b1_7', num: 7, groups: 4, perGroup: 2, prod: 8, emoji: '🍎' },
+      { id: 'p5b1_8', num: 8, groups: 2, perGroup: 7, prod: 14, emoji: '🐟' },
+      { id: 'p5b1_9', num: 9, groups: 5, perGroup: 3, prod: 15, emoji: '🌸' },
+      { id: 'p5b1_10', num: 10, groups: 6, perGroup: 4, prod: 24, emoji: '🍓' }
+    ];
+
+    // Part V-B2: Interactive Group Visualizer & Product (1-5)
+    const part5B2Data = [
+      { id: 'p5b2_1', num: 1, a: 4, b: 3, prod: 12 },
+      { id: 'p5b2_2', num: 2, a: 2, b: 6, prod: 12 },
+      { id: 'p5b2_3', num: 3, a: 3, b: 8, prod: 24 },
+      { id: 'p5b2_4', num: 4, a: 3, b: 3, prod: 9 },
+      { id: 'p5b2_5', num: 5, a: 2, b: 10, prod: 20 }
+    ];
+
+    // Part V-C: Arrays (11-15)
+    const part5CData = [
+      { id: 'p5c_11', num: 11, rows: 3, cols: 6, prod: 18, color: '#3b82f6' },
+      { id: 'p5c_12', num: 12, rows: 5, cols: 4, prod: 20, color: '#10b981' },
+      { id: 'p5c_13', num: 13, rows: 2, cols: 8, prod: 16, color: '#f59e0b' },
+      { id: 'p5c_14', num: 14, rows: 4, cols: 5, prod: 20, color: '#ec4899' },
+      { id: 'p5c_15', num: 15, rows: 3, cols: 9, prod: 27, color: '#8b5cf6' }
+    ];
+
+    // Part V-D: Number Line Jumps (16-17)
+    const part5DData = [
+      { id: 'p5d_16', num: 16, maxNum: 15, jumps: 3, step: 5, prod: 15 },
+      { id: 'p5d_17', num: 17, maxNum: 8, jumps: 4, step: 2, prod: 8 }
+    ];
+
+    // Part V-E: Commutative Property (18-20)
+    const part5EData = [
+      { id: 'p5e_18', num: 18, left: '4 × 7', rightBefore: '', rightAfter: ' × 4', ans: 7 },
+      { id: 'p5e_19', num: 19, left: '6 × 3', rightBefore: '3 × ', rightAfter: '', ans: 6 },
+      { id: 'p5e_20', num: 20, leftBefore: '', leftAfter: ' × 5', right: '5 × 8', ans: 8 }
+    ];
+
+    // Part V-F: True or False (1-10)
+    const part5FData = [
+      { id: 'p5f_1', num: 1, text: '1. A survey is like a list of questions that you ask a group of people to find out what they think or do about something.', ans: 'True' },
+      { id: 'p5f_2', num: 2, text: '2. Data is a collection of information gathered only through measurement.', ans: 'False' },
+      { id: 'p5f_3', num: 3, text: '3. A tally sheet is a simple and useful tool for keeping track of counts or frequencies of items or events.', ans: 'True' },
+      { id: 'p5f_4', num: 4, text: '4. In a table, frequency refers to the group or classification of items, such as "Favorite Subjects."', ans: 'False' },
+      { id: 'p5f_5', num: 5, text: '5. Tally marks are grouped by tens for easy counting.', ans: 'False' },
+      { id: 'p5f_6', num: 6, text: '6. A pictograph is a representation of data or a set of values using images or symbols.', ans: 'True' },
+      { id: 'p5f_7', num: 7, text: '7. A scale in a pictograph is like a key that shows what the image or symbol stands for and the number it represents.', ans: 'True' },
+      { id: 'p5f_8', num: 8, text: '8. An inference is an educated guess made through observation.', ans: 'True' },
+      { id: 'p5f_9', num: 9, text: '9. In a subtraction sentence, the minuend is the number to be subtracted.', ans: 'False' },
+      { id: 'p5f_10', num: 10, text: '10. In a subtraction sentence, the difference is the result or answer.', ans: 'True' }
+    ];
+
+    // Part V-G: Vocabulary Multiple Choice (1-12)
+    const part5GData = [
+      { id: 'p5g_1', num: 1, q: '1. It is like a list of questions that you ask a group of people to find out what they think or do about something.', options: ['A. Data', 'B. Survey', 'C. Scale', 'D. Inference'], ans: 'B. Survey' },
+      { id: 'p5g_2', num: 2, q: '2. It is a collection of information gathered by questioning, observation, or measurement.', options: ['A. Tally sheet', 'B. Pictograph', 'C. Data', 'D. Frequency'], ans: 'C. Data' },
+      { id: 'p5g_3', num: 3, q: '3. It is a simple and useful tool for keeping track of counts or frequencies of items or events.', options: ['A. Tally sheet', 'B. Category', 'C. Minuend', 'D. Scale'], ans: 'A. Tally sheet' },
+      { id: 'p5g_4', num: 4, q: '4. These are lines grouped by fives for easy counting to record the number of items or responses.', options: ['A. Scales', 'B. Tally marks', 'C. Categories', 'D. Differences'], ans: 'B. Tally marks' },
+      { id: 'p5g_5', num: 5, q: '5. It is a representation of data or a set of values using images or symbols.', options: ['A. Tally sheet', 'B. Survey', 'C. Pictograph', 'D. Subtrahend'], ans: 'C. Pictograph' },
+      { id: 'p5g_6', num: 6, q: '6. In a pictograph, it is like a key that shows what the image or symbol stands for and the number it represents.', options: ['A. Scale', 'B. Frequency', 'C. Category', 'D. Inference'], ans: 'A. Scale' },
+      { id: 'p5g_7', num: 7, q: '7. It is an educated guess made through observation.', options: ['A. Data', 'B. Survey', 'C. Difference', 'D. Inference'], ans: 'D. Inference' },
+      { id: 'p5g_8', num: 8, q: '8. In a subtraction sentence, it is the number from which another number is to be subtracted.', options: ['A. Subtrahend', 'B. Minuend', 'C. Difference', 'D. Frequency'], ans: 'B. Minuend' },
+      { id: 'p5g_9', num: 9, q: '9. In a subtraction sentence, it is the number to be subtracted.', options: ['A. Minuend', 'B. Scale', 'C. Subtrahend', 'D. Tally'], ans: 'C. Subtrahend' },
+      { id: 'p5g_10', num: 10, q: '10. In a subtraction sentence, it is the result or answer.', options: ['A. Difference', 'B. Minuend', 'C. Subtrahend', 'D. Category'], ans: 'A. Difference' },
+      { id: 'p5g_11', num: 11, q: '11. In a table, this column heading represents the "Total" or number of times an item appears.', options: ['A. Category', 'B. Tally', 'C. Frequency', 'D. Scale'], ans: 'C. Frequency' },
+      { id: 'p5g_12', num: 12, q: '12. In a table, this column heading represents the group or classification of items being surveyed (such as "Favorite Subjects").', options: ['A. Frequency', 'B. Category', 'C. Tally', 'D. Minuend'], ans: 'B. Category' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & HELPERS
+    // =========================================================================
+    let state = {
+      answers: {},
+      checked: false,
+      filter: 'all',
+      mode: 'quiz',
+      builtGroups: {} // tracks interactive groups built in Part V-B2
+    };
+
+    const ALL_ITEM_IDS = [
+      ...part1AData.map(x => x.id),
+      ...part1BData.map(x => x.id),
+      ...part2Data.map(x => x.id),
+      ...part3Data.map(x => x.id),
+      ...part4PictoQuestions.map(x => x.id),
+      ...part4TallyQuestions.map(x => x.id),
+      ...part5AData.map(x => x.id),
+      ...part5B1Data.map(x => x.id),
+      ...part5B2Data.map(x => x.id),
+      ...part5CData.map(x => x.id),
+      ...part5DData.map(x => x.id),
+      ...part5EData.map(x => x.id),
+      ...part5FData.map(x => x.id),
+      ...part5GData.map(x => x.id)
+    ];
+
+    function setAns(id, val) {
+      if (state.checked) return;
+      if (val === '' || val === null || val === undefined) {
+        delete state.answers[id];
+      } else {
+        state.answers[id] = val;
+      }
+      updateProgress();
+    }
+
+    function setSubAns(id, key, val) {
+      if (state.checked) return;
+      if (!state.answers[id] || typeof state.answers[id] !== 'object') {
+        state.answers[id] = {};
+      }
+      if (val === '') {
+        delete state.answers[id][key];
+      } else {
+        state.answers[id][key] = val;
+      }
+      updateProgress();
+    }
+
+    function isItemAnswered(id) {
+      const val = state.answers[id];
+      if (val === undefined || val === null || val === '') return false;
+      if (typeof val === 'object') {
+        return Object.keys(val).length > 0;
+      }
+      return true;
+    }
+
+    function getVisibleItemIds() {
+      if (state.filter === 'all') return ALL_ITEM_IDS;
+      const prefixMap = {
+        part1: ['p1a_', 'p1b_'],
+        part2: ['p2_'],
+        part3: ['p3_'],
+        part4: ['p4_'],
+        part5: ['p5']
+      };
+      const prefixes = prefixMap[state.filter] || [];
+      return ALL_ITEM_IDS.filter(id => prefixes.some(p => id.startsWith(p)));
+    }
+
+    function updateProgress() {
+      const visibleIds = getVisibleItemIds();
+      const total = visibleIds.length;
+      const answered = visibleIds.filter(id => isItemAnswered(id)).length;
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+      document.getElementById('progress-text').textContent = `Progress: ${answered} / ${total} Items Answered`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 3. RENDERERS FOR EACH PART
+    // =========================================================================
+
+    // Render Part I-A (Vertical Subtraction with Scratchpad)
+    function renderPart1A() {
+      const container = document.getElementById('part1a-grid');
+      container.innerHTML = part1AData.map(item => {
+        const topDigits = String(item.top).split('');
+        const botDigits = String(item.bot).split('');
+        return `
+          <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/60 flex flex-col items-center transition">
+            <div class="w-full flex justify-between items-center mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white font-extrabold text-xs">Item ${item.num}</span>
+              <span class="text-[11px] font-bold text-slate-400">H &nbsp; T &nbsp; O</span>
+            </div>
+
+            <!-- Vertical Place Value Grid -->
+            <div class="bg-white px-5 py-4 rounded-2xl border border-slate-200 shadow-xs font-mono">
+              <!-- Scratchpad row -->
+              <div class="grid grid-cols-4 gap-1.5 mb-1.5 items-center">
+                <span class="text-[10px] font-sans font-bold text-amber-600 text-right pr-1">Borrow:</span>
+                <input type="text" maxlength="2" aria-label="Hundreds scratchpad" class="scratch-input" placeholder="H">
+                <input type="text" maxlength="2" aria-label="Tens scratchpad" class="scratch-input" placeholder="T">
+                <input type="text" maxlength="2" aria-label="Ones scratchpad" class="scratch-input" placeholder="O">
+              </div>
+
+              <!-- Minuend -->
+              <div class="grid grid-cols-4 gap-1.5 text-2xl font-extrabold text-slate-800 text-center">
+                <span></span>
+                <span>${topDigits[0]}</span>
+                <span>${topDigits[1]}</span>
+                <span>${topDigits[2]}</span>
+              </div>
+
+              <!-- Subtrahend -->
+              <div class="grid grid-cols-4 gap-1.5 text-2xl font-extrabold text-slate-800 text-center pb-2 border-b-4 border-slate-800">
+                <span class="text-rose-600">−</span>
+                <span>${botDigits[0]}</span>
+                <span>${botDigits[1]}</span>
+                <span>${botDigits[2]}</span>
+              </div>
+
+              <!-- Difference Input -->
+              <div class="mt-2.5 flex items-center justify-end gap-2">
+                <label for="in-${item.id}" class="font-sans text-xs font-extrabold text-slate-500">Difference:</label>
+                <input type="number" id="in-${item.id}" oninput="setAns('${item.id}', this.value)"
+                  placeholder="?"
+                  class="w-24 text-center py-1.5 px-2 rounded-xl border-2 border-sky-300 focus:border-sky-600 outline-none text-xl font-extrabold text-indigo-900 bg-sky-50/40">
+              </div>
+            </div>
+
+            <div id="fb-${item.id}" class="hidden mt-2.5 text-xs sm:text-sm font-extrabold text-center"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Part I-B (Expanded Form Subtraction)
+    function renderPart1B() {
+      const container = document.getElementById('part1b-list');
+      container.innerHTML = part1BData.map(item => `
+        <div id="box-${item.id}" class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 overflow-x-auto transition">
+          <div class="font-mono text-xs sm:text-sm font-bold text-slate-800 space-y-2 min-w-[540px]">
+            <!-- Row 1: Minuend -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-16 text-right font-extrabold text-indigo-900">${item.num}. ${item.top} =</span>
+              <input type="number" id="in-${item.id}-e1" oninput="setSubAns('${item.id}', 'e1', this.value)" placeholder="H" class="w-16 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-e2" oninput="setSubAns('${item.id}', 'e2', this.value)" placeholder="T" class="w-14 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-e3" oninput="setSubAns('${item.id}', 'e3', this.value)" placeholder="O" class="w-12 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span class="px-1 text-indigo-600 font-extrabold">=</span>
+              <input type="number" id="in-${item.id}-r1" oninput="setSubAns('${item.id}', 'r1', this.value)" placeholder="H" class="w-16 text-center py-1 rounded-lg border-2 border-amber-300 focus:border-amber-500 bg-amber-50/60">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-r2" oninput="setSubAns('${item.id}', 'r2', this.value)" placeholder="T" class="w-14 text-center py-1 rounded-lg border-2 border-amber-300 focus:border-amber-500 bg-amber-50/60">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-r3" oninput="setSubAns('${item.id}', 'r3', this.value)" placeholder="O" class="w-12 text-center py-1 rounded-lg border-2 border-amber-300 focus:border-amber-500 bg-amber-50/60">
+            </div>
+
+            <!-- Row 2: Subtrahend -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-16 text-right font-extrabold text-rose-700">- ${item.bot} =</span>
+              <input type="number" id="in-${item.id}-b1" oninput="setSubAns('${item.id}', 'b1', this.value)" placeholder="H" class="w-16 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-b2" oninput="setSubAns('${item.id}', 'b2', this.value)" placeholder="T" class="w-14 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-b3" oninput="setSubAns('${item.id}', 'b3', this.value)" placeholder="O" class="w-12 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span class="px-1 text-indigo-600 font-extrabold">=</span>
+              <span class="text-slate-500">-(</span>
+              <input type="number" id="in-${item.id}-rb1" oninput="setSubAns('${item.id}', 'rb1', this.value)" placeholder="H" class="w-14 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-rb2" oninput="setSubAns('${item.id}', 'rb2', this.value)" placeholder="T" class="w-12 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-rb3" oninput="setSubAns('${item.id}', 'rb3', this.value)" placeholder="O" class="w-11 text-center py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 bg-white">
+              <span class="text-slate-500">)</span>
+            </div>
+
+            <!-- Row 3: Difference -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t-2 border-slate-300">
+              <span class="w-[315px] text-right font-sans text-xs font-extrabold text-slate-500 pr-2">Difference:</span>
+              <input type="number" id="in-${item.id}-d1" oninput="setSubAns('${item.id}', 'd1', this.value)" placeholder="H" class="w-16 text-center py-1 rounded-lg border-2 border-sky-300 focus:border-sky-600 bg-sky-50/50">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-d2" oninput="setSubAns('${item.id}', 'd2', this.value)" placeholder="T" class="w-14 text-center py-1 rounded-lg border-2 border-sky-300 focus:border-sky-600 bg-sky-50/50">
+              <span>+</span>
+              <input type="number" id="in-${item.id}-d3" oninput="setSubAns('${item.id}', 'd3', this.value)" placeholder="O" class="w-12 text-center py-1 rounded-lg border-2 border-sky-300 focus:border-sky-600 bg-sky-50/50">
+              <span class="font-extrabold text-indigo-900">=</span>
+              <input type="number" id="in-${item.id}-ans" oninput="setSubAns('${item.id}', 'ans', this.value)" placeholder="Final" class="w-20 text-center py-1 rounded-xl border-2 border-indigo-400 focus:border-indigo-600 bg-indigo-50 font-extrabold text-base text-indigo-950">
+            </div>
+          </div>
+          <div id="fb-${item.id}" class="hidden mt-2.5 text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+    }
+
+    // Render Part II (Problem Solving)
+    function renderPart2() {
+      const container = document.getElementById('part2-list');
+      container.innerHTML = part2Data.map(item => {
+        if (item.type === 'mc') {
+          return `
+            <div id="box-${item.id}" class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+              <p class="text-sm sm:text-base text-slate-700 bg-white p-3.5 rounded-xl border border-rose-100 mb-3">
+                📖 ${item.story}
+              </p>
+              <p class="font-extrabold text-base sm:text-lg text-slate-900 mb-2.5">${item.question}</p>
+              <div class="grid grid-cols-1 gap-2">
+                ${item.options.map(opt => `
+                  <button type="button" onclick="selectPart2MC('${item.id}', '${opt.replace(/'/g, "\\'")}')"
+                    data-group="${item.id}" data-val="${opt}"
+                    class="mc-btn text-left px-4 py-3 rounded-xl border-2 border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50 font-bold text-sm sm:text-base transition">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+              <div id="fb-${item.id}" class="hidden mt-2.5 text-xs sm:text-sm font-extrabold"></div>
+            </div>
+          `;
+        } else {
+          return `
+            <div id="box-${item.id}" class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+              <p class="font-bold text-base sm:text-lg text-slate-900 mb-3">${item.story}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="in-${item.id}" class="font-extrabold text-sm text-rose-800">Answer:</label>
+                ${item.prefix ? `<span class="font-extrabold text-lg text-slate-700">${item.prefix}</span>` : ''}
+                <input type="number" id="in-${item.id}" oninput="setAns('${item.id}', this.value)"
+                  placeholder="Enter answer"
+                  class="w-36 px-3.5 py-2 rounded-xl border-2 border-rose-300 focus:border-rose-600 outline-none font-extrabold text-lg text-indigo-950 bg-white">
+                ${item.suffix ? `<span class="font-bold text-sm text-slate-600">${item.suffix}</span>` : ''}
+              </div>
+              <div id="fb-${item.id}" class="hidden mt-2.5 text-xs sm:text-sm font-extrabold"></div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function selectPart2MC(id, val) {
+      if (state.checked) return;
+      setAns(id, val);
+      document.querySelectorAll(`[data-group="${id}"]`).forEach(btn => {
+        if (btn.getAttribute('data-val') === val) {
+          btn.className = 'mc-btn text-left px-4 py-3 rounded-xl border-2 border-rose-600 bg-rose-600 text-white font-bold text-sm sm:text-base shadow-sm transition';
+        } else {
+          btn.className = 'mc-btn text-left px-4 py-3 rounded-xl border-2 border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50 font-bold text-sm sm:text-base transition';
+        }
+      });
+    }
+
+    // Render Part III (Patterns)
+    function renderPart3() {
+      const container = document.getElementById('part3-list');
+      container.innerHTML = part3Data.map(item => `
+        <div id="box-${item.id}" class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-extrabold text-xs">${item.num}.</span>
+            <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg font-extrabold text-slate-800 bg-white px-4 py-2 rounded-xl border border-amber-200">
+              ${item.seq.map(tok => tok === '___'
+                ? `<span id="slot-${item.id}" class="px-3 py-0.5 rounded-lg bg-amber-100 border-2 border-dashed border-amber-500 text-amber-800 min-w-[3.5rem] text-center">?</span>`
+                : `<span>${tok}</span>`
+              ).join('<span class="text-slate-400">,</span>')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Missing Term Selector -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <span class="block text-xs font-extrabold text-slate-500 mb-2">1) Fill in the missing term:</span>
+              <div class="flex flex-wrap gap-2">
+                ${item.options.map(opt => `
+                  <button type="button" onclick="selectPatternTerm('${item.id}', '${opt}')"
+                    data-pterm="${item.id}" data-val="${opt}"
+                    class="px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:border-amber-500 font-extrabold text-sm transition">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Pattern Type Selector -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <span class="block text-xs font-extrabold text-slate-500 mb-2">2) Pattern Type:</span>
+              <div class="grid grid-cols-2 gap-2">
+                ${['Increasing', 'Decreasing'].map(ptype => `
+                  <button type="button" onclick="selectPatternType('${item.id}', '${ptype}')"
+                    data-ptype="${item.id}" data-val="${ptype}"
+                    class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:border-indigo-500 font-extrabold text-xs sm:text-sm transition">
+                    ${ptype === 'Increasing' ? '📈 Increasing' : '📉 Decreasing'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="fb-${item.id}" class="hidden mt-2.5 text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+    }
+
+    function selectPatternTerm(id, val) {
+      if (state.checked) return;
+      setSubAns(id, 'term', val);
+      const slot = document.getElementById(`slot-${id}`);
+      if (slot) slot.textContent = val;
+
+      document.querySelectorAll(`[data-pterm="${id}"]`).forEach(btn => {
+        if (btn.getAttribute('data-val') === val) {
+          btn.className = 'px-3.5 py-2 rounded-xl border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-sm shadow-xs transition';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:border-amber-500 font-extrabold text-sm transition';
+        }
+      });
+    }
+
+    function selectPatternType(id, val) {
+      if (state.checked) return;
+      setSubAns(id, 'type', val);
+      document.querySelectorAll(`[data-ptype="${id}"]`).forEach(btn => {
+        if (btn.getAttribute('data-val') === val) {
+          btn.className = 'px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold text-xs sm:text-sm shadow-xs transition';
+        } else {
+          btn.className = 'px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:border-indigo-500 font-extrabold text-xs sm:text-sm transition';
+        }
+      });
+    }
+
+    // Render Part IV (Pictograph & Tally Sheet)
+    function renderPart4() {
+      const container = document.getElementById('part4-content');
+      const pictoRows = [
+        { name: 'Liam', count: 5 },
+        { name: 'Chloe', count: 7 },
+        { name: 'Noah', count: 3 },
+        { name: 'Sofia', count: 6 },
+        { name: 'Lucas', count: 4 }
+      ];
+
+      const tallyRows = [
+        { sport: 'Basketball', tally: '<s>IIII</s> – <s>IIII</s> - III', total: 13 },
+        { sport: 'Swimming', tally: '<s>IIII</s> - IIII', total: 9 },
+        { sport: 'Badminton', tally: '<s>IIII</s> – <s>IIII</s>', total: 10 },
+        { sport: 'Volleyball', tally: '<s>IIII</s>', total: 5 },
+        { sport: 'Running', tally: '<s>IIII</s> - II', total: 7 }
+      ];
+
+      container.innerHTML = `
+        <!-- 1. Pictograph Section -->
+        <div class="space-y-4">
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display font-bold text-center text-lg sm:text-xl text-emerald-950 mb-3">
+              📚 Books Read by Grade 2 Pupils in a Month
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse bg-white rounded-xl overflow-hidden text-sm sm:text-base">
+                <thead>
+                  <tr class="bg-emerald-600 text-white">
+                    <th class="py-2.5 px-4 text-left font-extrabold w-1/3">Pupil</th>
+                    <th class="py-2.5 px-4 text-left font-extrabold">Number of Books Read</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-emerald-100">
+                  ${pictoRows.map(r => `
+                    <tr>
+                      <td class="py-2.5 px-4 font-extrabold text-slate-800">${r.name}</td>
+                      <td class="py-2.5 px-4 text-xl sm:text-2xl tracking-widest">${'📚 '.repeat(r.count)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="mt-3 text-center font-extrabold text-sm sm:text-base text-emerald-900 bg-emerald-100 py-2 px-4 rounded-xl">
+              Legend: 📚 = 3 books
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${part4PictoQuestions.map(q => renderSimpleMC(q, 'emerald')).join('')}
+          </div>
+        </div>
+
+        <!-- 2. Tally Sheet Section -->
+        <div class="space-y-4 pt-4 border-t-2 border-slate-200">
+          <div class="bg-teal-50 border-2 border-teal-300 rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display font-bold text-center text-lg sm:text-xl text-teal-950 mb-3">
+              🏅 Favorite Sports of Grade 2 – St. Andrew Pupils
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse bg-white rounded-xl overflow-hidden text-sm sm:text-base">
+                <thead>
+                  <tr class="bg-teal-600 text-white">
+                    <th class="py-2.5 px-4 text-left font-extrabold">SPORTS</th>
+                    <th class="py-2.5 px-4 text-left font-extrabold">NUMBER OF PUPILS (Tally)</th>
+                    <th class="py-2.5 px-4 text-center font-extrabold">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-teal-100">
+                  ${tallyRows.map(r => `
+                    <tr>
+                      <td class="py-2.5 px-4 font-extrabold text-slate-800">${r.sport}</td>
+                      <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${r.tally}</td>
+                      <td class="py-2.5 px-4 text-center font-extrabold text-teal-800">${r.total}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${part4TallyQuestions.map(q => renderSimpleMC(q, 'teal')).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSimpleMC(q, color) {
+      return `
+        <div id="box-${q.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+          <p class="font-extrabold text-base text-slate-900 mb-2.5">${q.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${q.options.map(opt => `
+              <button type="button" onclick="selectSimpleMC('${q.id}', '${opt.replace(/'/g, "\\'")}', '${color}')"
+                data-group="${q.id}" data-val="${opt}"
+                class="px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-${color}-500 font-bold text-sm text-left transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="fb-${q.id}" class="hidden mt-2 text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      `;
+    }
+
+    function selectSimpleMC(id, val, color) {
+      if (state.checked) return;
+      setAns(id, val);
+      document.querySelectorAll(`[data-group="${id}"]`).forEach(btn => {
+        if (btn.getAttribute('data-val') === val) {
+          btn.className = `px-3.5 py-2.5 rounded-xl border-2 border-${color}-600 bg-${color}-600 text-white font-bold text-sm text-left shadow-xs transition`;
+        } else {
+          btn.className = `px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-${color}-500 font-bold text-sm text-left transition`;
+        }
+      });
+    }
+
+    // SVG Generators for Part V (Equal Groups, Arrays, Number Line)
+    function makeEqualGroupsSVG(groups, perGroup, emoji) {
+      const boxes = [];
+      for (let g = 0; g < groups; g++) {
+        boxes.push(`
+          <div class="px-2.5 py-1.5 rounded-xl border-2 border-purple-300 bg-white flex flex-wrap gap-1 justify-center items-center shadow-2xs">
+            <span class="text-base sm:text-lg leading-none">${emoji.repeat(perGroup)}</span>
+          </div>
+        `);
+      }
+      return `<div class="flex flex-wrap gap-2 mb-3">${boxes.join('')}</div>`;
+    }
+
+    function makeArraySVG(rows, cols, color) {
+      const r = 7;
+      const gap = 22;
+      const pad = 16;
+      const w = pad * 2 + (cols - 1) * gap;
+      const h = pad * 2 + (rows - 1) * gap;
+      let circles = '';
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          circles += `<circle cx="${pad + col * gap}" cy="${pad + row * gap}" r="${r}" fill="${color}" />`;
+        }
+      }
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="bg-white rounded-xl border border-slate-200 p-1">${circles}</svg>`;
+    }
+
+    function makeNumberLineSVG(maxNum, jumps, step) {
+      const width = 540;
+      const height = 105;
+      const margin = 28;
+      const usableW = width - margin * 2;
+      const unitW = usableW / maxNum;
+      const baseY = 72;
+
+      let ticks = '';
+      for (let i = 0; i <= maxNum; i++) {
+        const x = margin + i * unitW;
+        ticks += `
+          <line x1="${x}" y1="${baseY - 6}" x2="${x}" y2="${baseY + 6}" stroke="#334155" stroke-width="2" />
+          <text x="${x}" y="${baseY + 22}" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">${i}</text>
+        `;
+      }
+
+      let arcs = '';
+      for (let j = 0; j < jumps; j++) {
+        const startX = margin + (j * step) * unitW;
+        const endX = margin + ((j + 1) * step) * unitW;
+        const midX = (startX + endX) / 2;
+        arcs += `
+          <path d="M ${startX} ${baseY - 4} Q ${midX} 14 ${endX} ${baseY - 4}" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4 2" />
+          <polygon points="${endX},${baseY - 4} ${endX - 6},${baseY - 11} ${endX + 2},${baseY - 12}" fill="#7c3aed" />
+        `;
+      }
+
+      return `
+        <div class="overflow-x-auto bg-white rounded-2xl border border-purple-200 p-2 mb-3">
+          <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="mx-auto">
+            <line x1="${margin - 10}" y1="${baseY}" x2="${width - margin + 10}" y2="${baseY}" stroke="#334155" stroke-width="2.5" />
+            ${ticks}
+            ${arcs}
+          </svg>
+        </div>
+      `;
+    }
+
+    // Render Part V (All Subsections A through G)
+    function renderPart5() {
+      const container = document.getElementById('part5-content');
+
+      // A. Repeated Addition
+      const htmlA = `
+        <div class="space-y-3">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">A. Repeated Addition (Items 1–5)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Write the multiplication sentence for each repeated addition. <em>Example: 9 + 9 + 9 = 3 × 9 = 27</em></p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${part5AData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <p class="font-extrabold text-base sm:text-lg text-slate-800 mb-2.5">${item.num}. &nbsp; ${item.expr}</p>
+                <div class="flex flex-wrap items-center gap-1.5 font-extrabold text-base">
+                  <input type="number" id="in-${item.id}-a" oninput="setSubAns('${item.id}', 'a', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-xl border-2 border-purple-300 bg-white">
+                  <span>×</span>
+                  <input type="number" id="in-${item.id}-b" oninput="setSubAns('${item.id}', 'b', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-xl border-2 border-purple-300 bg-white">
+                  <span>=</span>
+                  <input type="number" id="in-${item.id}-prod" oninput="setSubAns('${item.id}', 'prod', this.value)" placeholder="?" class="w-16 text-center py-1.5 rounded-xl border-2 border-indigo-400 bg-indigo-50 text-indigo-950">
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // B1. Equal Groups
+      const htmlB1 = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">B1. Equal Groups (Items 6–10)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Count the groups and items in each group, then complete the sentence. <em>Example: 5 groups of 4 → 5 × 4 = 20</em></p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${part5B1Data.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <div class="font-extrabold text-sm text-purple-800 mb-2">Item ${item.num}:</div>
+                ${makeEqualGroupsSVG(item.groups, item.perGroup, item.emoji)}
+                <div class="flex flex-wrap items-center gap-1.5 text-sm sm:text-base font-extrabold">
+                  <input type="number" id="in-${item.id}-g" oninput="setSubAns('${item.id}', 'g', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>groups of</span>
+                  <input type="number" id="in-${item.id}-p" oninput="setSubAns('${item.id}', 'p', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>→</span>
+                  <input type="number" id="in-${item.id}-a" oninput="setSubAns('${item.id}', 'a', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>×</span>
+                  <input type="number" id="in-${item.id}-b" oninput="setSubAns('${item.id}', 'b', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>=</span>
+                  <input type="number" id="in-${item.id}-prod" oninput="setSubAns('${item.id}', 'prod', this.value)" placeholder="?" class="w-14 text-center py-1 rounded-lg border-2 border-indigo-400 bg-indigo-50">
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // B2. Interactive Equal Groups Builder & Product
+      const htmlB2 = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-indigo-500">
+            <h3 class="font-display font-bold text-lg text-indigo-950">B2. Illustrate Equal Groups & Find the Product (Items 1–5)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Click <strong>"+ Add Group"</strong> to build the equal groups visually, then enter the product!</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${part5B2Data.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="font-extrabold text-lg text-slate-900">${item.num}. &nbsp; ${item.a} × ${item.b} = </span>
+                  <input type="number" id="in-${item.id}" oninput="setAns('${item.id}', this.value)" placeholder="Product"
+                    class="w-24 text-center py-1.5 px-2 rounded-xl border-2 border-indigo-400 bg-white font-extrabold text-lg text-indigo-950">
+                </div>
+
+                <!-- Interactive Group Visualizer -->
+                <div class="bg-white p-3 rounded-xl border border-purple-200">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">Group Builder (${item.b} dots per group):</span>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="addVisualGroup('${item.id}', ${item.b})" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs">+ Add Group</button>
+                      <button type="button" onclick="clearVisualGroups('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs">Clear</button>
+                    </div>
+                  </div>
+                  <div id="vgroups-${item.id}" class="flex flex-wrap gap-1.5 min-h-[2.2rem] items-center">
+                    <span class="text-xs italic text-slate-400">Tap "+ Add Group" to draw groups...</span>
+                  </div>
+                </div>
+
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // C. Arrays
+      const htmlC = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">C. Arrays (Items 11–15)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Write the multiplication equation for rows and columns. <em>Example: 4 rows of 7 → 4 × 7 = 28</em></p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${part5CData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <div class="font-extrabold text-sm text-purple-800 mb-2">Item ${item.num}:</div>
+                <div class="mb-3 overflow-x-auto">${makeArraySVG(item.rows, item.cols, item.color)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-sm sm:text-base font-extrabold">
+                  <input type="number" id="in-${item.id}-r" oninput="setSubAns('${item.id}', 'r', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>rows of</span>
+                  <input type="number" id="in-${item.id}-c" oninput="setSubAns('${item.id}', 'c', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>→</span>
+                  <input type="number" id="in-${item.id}-a" oninput="setSubAns('${item.id}', 'a', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>×</span>
+                  <input type="number" id="in-${item.id}-b" oninput="setSubAns('${item.id}', 'b', this.value)" placeholder="?" class="w-12 text-center py-1 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>=</span>
+                  <input type="number" id="in-${item.id}-prod" oninput="setSubAns('${item.id}', 'prod', this.value)" placeholder="?" class="w-14 text-center py-1 rounded-lg border-2 border-indigo-400 bg-indigo-50">
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // D. Number Line
+      const htmlD = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">D. Number Line (Items 16–17)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Write the multiplication equation shown by the jumps. <em>Example: 4 jumps of 2 → 4 × 2 = 8</em></p>
+          </div>
+          <div class="space-y-4">
+            ${part5DData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <div class="font-extrabold text-sm text-purple-800 mb-2">Item ${item.num}:</div>
+                ${makeNumberLineSVG(item.maxNum, item.jumps, item.step)}
+                <div class="flex flex-wrap items-center gap-1.5 text-sm sm:text-base font-extrabold">
+                  <input type="number" id="in-${item.id}-j" oninput="setSubAns('${item.id}', 'j', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>jumps of</span>
+                  <input type="number" id="in-${item.id}-s" oninput="setSubAns('${item.id}', 's', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>→</span>
+                  <input type="number" id="in-${item.id}-a" oninput="setSubAns('${item.id}', 'a', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>×</span>
+                  <input type="number" id="in-${item.id}-b" oninput="setSubAns('${item.id}', 'b', this.value)" placeholder="?" class="w-14 text-center py-1.5 rounded-lg border-2 border-purple-300 bg-white">
+                  <span>=</span>
+                  <input type="number" id="in-${item.id}-prod" oninput="setSubAns('${item.id}', 'prod', this.value)" placeholder="?" class="w-16 text-center py-1.5 rounded-lg border-2 border-indigo-400 bg-indigo-50">
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // E. Commutative Property
+      const htmlE = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">E. Commutative Property of Multiplication (Items 18–20)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Fill in the missing number. <em>Example: 3 × 9 = 9 × 3</em></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${part5EData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-center transition">
+                <span class="block text-xs font-extrabold text-purple-700 mb-2">Item ${item.num}</span>
+                <div class="flex items-center justify-center gap-1.5 font-extrabold text-lg sm:text-xl text-slate-900">
+                  ${item.left
+                    ? `<span>${item.left} = ${item.rightBefore}</span><input type="number" id="in-${item.id}" oninput="setAns('${item.id}', this.value)" placeholder="?" class="w-14 text-center py-1 rounded-xl border-2 border-purple-400 bg-white text-indigo-900"><span>${item.rightAfter}</span>`
+                    : `<span>${item.leftBefore}</span><input type="number" id="in-${item.id}" oninput="setAns('${item.id}', this.value)" placeholder="?" class="w-14 text-center py-1 rounded-xl border-2 border-purple-400 bg-white text-indigo-900"><span>${item.leftAfter} = ${item.right}</span>`
+                  }
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // F. True or False
+      const htmlF = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-purple-500">
+            <h3 class="font-display font-bold text-lg text-purple-950">F. True or False (Items 1–10)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Choose <strong>True</strong> if the statement is correct based on the lessons, and <strong>False</strong> if it is not.</p>
+          </div>
+          <div class="space-y-2.5">
+            ${part5FData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <p class="font-bold text-sm sm:text-base text-slate-900 mb-2.5">${item.text}</p>
+                <div class="grid grid-cols-2 gap-2.5 max-w-xs">
+                  ${['True', 'False'].map(tf => `
+                    <button type="button" onclick="selectSimpleMC('${item.id}', '${tf}', 'purple')"
+                      data-group="${item.id}" data-val="${tf}"
+                      class="py-2 px-4 rounded-xl border-2 border-slate-300 bg-white hover:border-purple-500 font-extrabold text-sm transition">
+                      ${tf === 'True' ? '👍 True' : '👎 False'}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs sm:text-sm font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // G. Vocabulary Multiple Choice
+      const htmlG = `
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="bg-purple-50 p-4 rounded-2xl border-l-4 border-indigo-500">
+            <h3 class="font-display font-bold text-lg text-indigo-950">G. Math & Data Terms Identification (Items 1–12)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Read each definition carefully and choose the correct term from the choices.</p>
+          </div>
+          <div class="space-y-3">
+            ${part5GData.map(item => `
+              <div id="box-${item.id}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 transition">
+                <p class="font-extrabold text-sm sm:text-base text-slate-900 mb-2.5">${item.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${item.options.map(opt => `
+                    <button type="button" onclick="selectSimpleMC('${item.id}', '${opt.replace(/'/g, "\\'")}', 'indigo')"
+                      data-group="${item.id}" data-val="${opt}"
+                      class="px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-indigo-500 font-bold text-sm text-left transition">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="fb-${item.id}" class="hidden mt-2 text-xs sm:text-sm font-extrabold"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = htmlA + htmlB1 + htmlB2 + htmlC + htmlD + htmlE + htmlF + htmlG;
+    }
+
+    // Interactive Group Visualizer helpers for Part V-B2
+    function addVisualGroup(id, dotsPerGroup) {
+      if (!state.builtGroups[id]) state.builtGroups[id] = 0;
+      if (state.builtGroups[id] >= 10) return;
+      state.builtGroups[id]++;
+      renderVisualGroups(id, dotsPerGroup);
+    }
+
+    function clearVisualGroups(id) {
+      state.builtGroups[id] = 0;
+      const el = document.getElementById(`vgroups-${id}`);
+      if (el) el.innerHTML = `<span class="text-xs italic text-slate-400">Tap "+ Add Group" to draw groups...</span>`;
+    }
+
+    function renderVisualGroups(id, dotsPerGroup) {
+      const count = state.builtGroups[id] || 0;
+      const el = document.getElementById(`vgroups-${id}`);
+      if (!el) return;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        html += `<span class="px-2 py-1 rounded-lg bg-purple-100 border border-purple-300 text-xs sm:text-sm tracking-tighter">${'🔵'.repeat(dotsPerGroup)}</span>`;
+      }
+      el.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 4. AUTOMATIC CHECKER & SCORING ENGINE
+    // =========================================================================
+
+    function markBox(id, isCorrect, feedbackHtml) {
+      const box = document.getElementById(`box-${id}`);
+      const fb = document.getElementById(`fb-${id}`);
+      if (!box || !fb) return;
+
+      box.classList.remove('border-slate-200', 'bg-slate-50/50', 'bg-slate-50/60', 'border-emerald-400', 'bg-emerald-50/70', 'border-rose-400', 'bg-rose-50/70', 'mistake-card');
+      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+      if (isCorrect) {
+        box.classList.add('border-emerald-400', 'bg-emerald-50/70');
+        fb.classList.add('text-emerald-700');
+        fb.innerHTML = `✅ ${feedbackHtml}`;
+      } else {
+        box.classList.add('border-rose-400', 'bg-rose-50/70', 'mistake-card');
+        fb.classList.add('text-rose-700');
+        fb.innerHTML = `❌ ${feedbackHtml}`;
+      }
+    }
+
+    function checkAllAnswers() {
+      const visibleIds = getVisibleItemIds();
+      const unanswered = visibleIds.filter(id => !isItemAnswered(id)).length;
+
+      if (unanswered > 0 && !window.confirmUnanswered) {
+        window.confirmUnanswered = true;
+        showBanner(`You still have ${unanswered} unanswered item(s), but you can check your score right now! Click "✅ Check All Answers & View Score" again to grade.`);
+        const firstUn = visibleIds.find(id => !isItemAnswered(id));
+        const el = document.getElementById(`box-${firstUn}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      window.confirmUnanswered = false;
+      hideBanner();
+      state.checked = true;
+
+      // Disable inputs
+      document.querySelectorAll('#quiz-view input, #quiz-view button').forEach(el => {
+        if (!el.closest('#score-card') && !el.closest('.bg-white.rounded-3xl.p-6.shadow-lg')) {
+          el.disabled = true;
+        }
+      });
+
+      const partScores = {
+        part1: { label: 'Part I', score: 0, total: 0 },
+        part2: { label: 'Part II', score: 0, total: 0 },
+        part3: { label: 'Part III', score: 0, total: 0 },
+        part4: { label: 'Part IV', score: 0, total: 0 },
+        part5: { label: 'Part V', score: 0, total: 0 }
+      };
+
+      // Grade Part I-A
+      if (state.filter === 'all' || state.filter === 'part1') {
+        part1AData.forEach(item => {
+          partScores.part1.total++;
+          const userVal = Number(state.answers[item.id]);
+          const ok = state.answers[item.id] !== undefined && userVal === item.ans;
+          if (ok) partScores.part1.score++;
+          markBox(item.id, ok, ok
+            ? `Correct! ${item.top} − ${item.bot} = ${item.ans}`
+            : `Incorrect. Correct difference: <strong>${item.ans}</strong> (${item.regroupNote})`);
+        });
+
+        // Grade Part I-B
+        part1BData.forEach(item => {
+          partScores.part1.total++;
+          const u = state.answers[item.id] || {};
+          const ok =
+            Number(u.e1) === item.expTop[0] && Number(u.e2) === item.expTop[1] && Number(u.e3) === item.expTop[2] &&
+            Number(u.r1) === item.regTop[0] && Number(u.r2) === item.regTop[1] && Number(u.r3) === item.regTop[2] &&
+            Number(u.b1) === item.expBot[0] && Number(u.b2) === item.expBot[1] && Number(u.b3) === item.expBot[2] &&
+            Number(u.rb1) === item.regBot[0] && Number(u.rb2) === item.regBot[1] && Number(u.rb3) === item.regBot[2] &&
+            Number(u.d1) === item.resExp[0] && Number(u.d2) === item.resExp[1] && Number(u.d3) === item.resExp[2] &&
+            Number(u.ans) === item.ans;
+          if (ok) partScores.part1.score++;
+          const solutionStr = `(${item.regTop.join(' + ')}) − (${item.regBot.join(' + ')}) = ${item.resExp.join(' + ')} = <strong>${item.ans}</strong>`;
+          markBox(item.id, ok, ok ? `Correct! ${solutionStr}` : `Solution: ${solutionStr}`);
+        });
+      }
+
+      // Grade Part II
+      if (state.filter === 'all' || state.filter === 'part2') {
+        part2Data.forEach(item => {
+          partScores.part2.total++;
+          if (item.type === 'mc') {
+            const u = state.answers[item.id];
+            const ok = u === item.ans;
+            if (ok) partScores.part2.score++;
+            highlightMCButtons(item.id, u, item.ans);
+            markBox(item.id, ok, ok ? 'Correct!' : `Correct answer: <strong>${item.ans}</strong>`);
+          } else {
+            const u = state.answers[item.id];
+            const ok = u !== undefined && Number(u) === item.ans;
+            if (ok) partScores.part2.score++;
+            markBox(item.id, ok, ok ? `Correct! (${item.solution})` : `Correct answer: <strong>${item.ans}</strong> (${item.solution})`);
+          }
+        });
+      }
+
+      // Grade Part III
+      if (state.filter === 'all' || state.filter === 'part3') {
+        part3Data.forEach(item => {
+          partScores.part3.total++;
+          const u = state.answers[item.id] || {};
+          const ok = u.term === item.ansTerm && u.type === item.ansType;
+          if (ok) partScores.part3.score++;
+          markBox(item.id, ok, ok
+            ? `Correct! Missing: ${item.ansTerm} (${item.ansType})`
+            : `Correct answer: Missing term is <strong>${item.ansTerm}</strong> • Type: <strong>${item.ansType}</strong>`);
+        });
+      }
+
+      // Grade Part IV
+      if (state.filter === 'all' || state.filter === 'part4') {
+        [...part4PictoQuestions, ...part4TallyQuestions].forEach(item => {
+          partScores.part4.total++;
+          const u = state.answers[item.id];
+          const ok = u === item.ans;
+          if (ok) partScores.part4.score++;
+          highlightMCButtons(item.id, u, item.ans);
+          markBox(item.id, ok, ok ? 'Correct!' : `Correct answer: <strong>${item.ans}</strong>`);
+        });
+      }
+
+      // Grade Part V
+      if (state.filter === 'all' || state.filter === 'part5') {
+        // V-A
+        part5AData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id] || {};
+          const ok = Number(u.a) === item.a && Number(u.b) === item.b && Number(u.prod) === item.prod;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! ${item.a} × ${item.b} = ${item.prod}` : `Correct equation: <strong>${item.a} × ${item.b} = ${item.prod}</strong>`);
+        });
+
+        // V-B1
+        part5B1Data.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id] || {};
+          const ok = Number(u.g) === item.groups && Number(u.p) === item.perGroup && Number(u.a) === item.groups && Number(u.b) === item.perGroup && Number(u.prod) === item.prod;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! ${item.groups} groups of ${item.perGroup} → ${item.groups} × ${item.perGroup} = ${item.prod}` : `Correct: <strong>${item.groups} groups of ${item.perGroup} → ${item.groups} × ${item.perGroup} = ${item.prod}</strong>`);
+        });
+
+        // V-B2
+        part5B2Data.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id];
+          const ok = u !== undefined && Number(u) === item.prod;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! ${item.a} × ${item.b} = ${item.prod}` : `Correct product: <strong>${item.prod}</strong> (${item.a} groups of ${item.b})`);
+        });
+
+        // V-C
+        part5CData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id] || {};
+          const ok = Number(u.r) === item.rows && Number(u.c) === item.cols && Number(u.a) === item.rows && Number(u.b) === item.cols && Number(u.prod) === item.prod;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! ${item.rows} rows of ${item.cols} → ${item.rows} × ${item.cols} = ${item.prod}` : `Correct: <strong>${item.rows} rows of ${item.cols} → ${item.rows} × ${item.cols} = ${item.prod}</strong>`);
+        });
+
+        // V-D
+        part5DData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id] || {};
+          const ok = Number(u.j) === item.jumps && Number(u.s) === item.step && Number(u.a) === item.jumps && Number(u.b) === item.step && Number(u.prod) === item.prod;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! ${item.jumps} jumps of ${item.step} → ${item.jumps} × ${item.step} = ${item.prod}` : `Correct: <strong>${item.jumps} jumps of ${item.step} → ${item.jumps} × ${item.step} = ${item.prod}</strong>`);
+        });
+
+        // V-E
+        part5EData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id];
+          const ok = u !== undefined && Number(u) === item.ans;
+          if (ok) partScores.part5.score++;
+          markBox(item.id, ok, ok ? `Correct! Missing number is ${item.ans}` : `Correct missing number: <strong>${item.ans}</strong>`);
+        });
+
+        // V-F
+        part5FData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id];
+          const ok = u === item.ans;
+          if (ok) partScores.part5.score++;
+          highlightMCButtons(item.id, u, item.ans);
+          markBox(item.id, ok, ok ? 'Correct!' : `Correct answer: <strong>${item.ans}</strong>`);
+        });
+
+        // V-G
+        part5GData.forEach(item => {
+          partScores.part5.total++;
+          const u = state.answers[item.id];
+          const ok = u === item.ans;
+          if (ok) partScores.part5.score++;
+          highlightMCButtons(item.id, u, item.ans);
+          markBox(item.id, ok, ok ? 'Correct!' : `Correct answer: <strong>${item.ans}</strong>`);
+        });
+      }
+
+      // Compute Overall Totals
+      let totalScore = 0;
+      let totalMax = 0;
+      Object.values(partScores).forEach(p => {
+        totalScore += p.score;
+        totalMax += p.total;
+      });
+
+      const pct = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
+      const studentName = document.getElementById('student-name').value.trim();
+      const gradeSec = document.getElementById('grade-section').value.trim();
+      const nameTag = studentName ? `, ${studentName}` : '';
+
+      let emoji = '⭐';
+      let heading = `Great Job${nameTag}!`;
+      let subtext = gradeSec ? `${gradeSec} • Keep up the awesome work in Math!` : 'Keep up the awesome work in Math!';
+
+      if (pct === 100) {
+        emoji = '🏆👑';
+        heading = `Perfect Score${nameTag}! Amazing!`;
+      } else if (pct >= 85) {
+        emoji = '🌟🎉';
+        heading = `Excellent Work${nameTag}!`;
+      } else if (pct >= 70) {
+        emoji = '👏😊';
+        heading = `Good Job${nameTag}!`;
+      } else {
+        emoji = '💪📚';
+        heading = `Nice Try${nameTag}! Keep Practicing!`;
+      }
+
+      document.getElementById('score-emoji').textContent = emoji;
+      document.getElementById('score-heading').textContent = heading;
+      document.getElementById('score-subtext').textContent = subtext;
+      document.getElementById('final-score').textContent = `${totalScore} / ${totalMax}`;
+      document.getElementById('final-percent').textContent = `${pct}%`;
+
+      // Breakdown cards
+      const breakdownEl = document.getElementById('part-breakdown');
+      breakdownEl.innerHTML = Object.values(partScores)
+        .filter(p => p.total > 0)
+        .map(p => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+            <span class="block text-xs font-extrabold text-slate-500">${p.label}</span>
+            <span class="font-display font-bold text-lg text-indigo-900">${p.score} / ${p.total}</span>
+          </div>
+        `).join('');
+
+      const jumpBtn = document.getElementById('jump-mistake-btn');
+      if (totalScore < totalMax) jumpBtn.classList.remove('hidden');
+      else jumpBtn.classList.add('hidden');
+
+      const scoreCard = document.getElementById('score-card');
+      scoreCard.classList.remove('hidden');
+      scoreCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function highlightMCButtons(groupId, userVal, correctVal) {
+      document.querySelectorAll(`[data-group="${groupId}"]`).forEach(btn => {
+        const val = btn.getAttribute('data-val');
+        btn.className = 'px-3.5 py-2.5 rounded-xl border-2 font-bold text-sm text-left transition ';
+        if (val === correctVal) {
+          btn.className += 'border-emerald-600 bg-emerald-600 text-white shadow-xs';
+        } else if (val === userVal && userVal !== correctVal) {
+          btn.className += 'border-rose-600 bg-rose-600 text-white';
+        } else {
+          btn.className += 'border-slate-200 bg-white/60 text-slate-400';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, FILTERING & RESET
+    // =========================================================================
+
+    function switchMode(mode) {
+      state.mode = mode;
+      const quizView = document.getElementById('quiz-view');
+      const revView = document.getElementById('reviewer-view');
+      const tabQuiz = document.getElementById('tab-quiz');
+      const tabRev = document.getElementById('tab-reviewer');
+      const progWrap = document.getElementById('progress-wrapper');
+
+      if (mode === 'reviewer') {
+        revView.classList.remove('hidden');
+        quizView.classList.add('hidden');
+        progWrap.classList.add('hidden');
+        tabRev.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        tabQuiz.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700';
+      } else {
+        quizView.classList.remove('hidden');
+        revView.classList.add('hidden');
+        progWrap.classList.remove('hidden');
+        tabQuiz.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        tabRev.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFilter(part) {
+      state.filter = part;
+      document.querySelectorAll('.part-pill').forEach(btn => {
+        if (btn.getAttribute('data-part') === part) {
+          btn.classList.add('ring-4', 'ring-indigo-300', 'scale-105');
+        } else {
+          btn.classList.remove('ring-4', 'ring-indigo-300', 'scale-105');
+        }
+      });
+
+      document.querySelectorAll('.exam-part').forEach(sec => {
+        if (part === 'all' || sec.getAttribute('data-part') === part) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      updateProgress();
+    }
+
+    function scrollToMistake() {
+      const first = document.querySelector('.mistake-card');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetAll() {
+      state.answers = {};
+      state.checked = false;
+      state.builtGroups = {};
+      window.confirmUnanswered = false;
+      hideBanner();
+      document.getElementById('score-card').classList.add('hidden');
+
+      renderPart1A();
+      renderPart1B();
+      renderPart2();
+      renderPart3();
+      renderPart4();
+      renderPart5();
+      setFilter(state.filter);
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showBanner(msg) {
+      document.getElementById('custom-banner-text').textContent = msg;
+      document.getElementById('custom-banner').classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('custom-banner').classList.add('hidden');
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('exam-date').value = today;
+
+      renderPart1A();
+      renderPart1B();
+      renderPart2();
+      renderPart3();
+      renderPart4();
+      renderPart5();
+      setFilter('all');
+      updateProgress();
+    };
+  </script>
+</body>
+</html>

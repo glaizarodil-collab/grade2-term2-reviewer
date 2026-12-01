@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 2 English Reviewer & 2nd Term Exam</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --secondary: #7c3aed;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      padding: 12px 24px;
+      border-radius: 50px;
+      border: 2px solid var(--primary);
+      background: white;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .student-bar {
+      background: white;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .student-bar label {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .student-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .student-bar input:focus {
+      border-color: var(--primary);
+    }
+
+    .progress-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+
+    .reviewer-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border-left: 6px solid var(--primary);
+    }
+
+    .reviewer-card.lang {
+      border-left-color: var(--secondary);
+    }
+
+    .reviewer-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+      color: #0f172a;
+    }
+
+    .topic-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .topic-box h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .reviewer-card.lang .topic-box h3 {
+      color: var(--secondary);
+    }
+
+    .topic-box ul {
+      padding-left: 20px;
+    }
+
+    .section-header {
+      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin: 28px 0 14px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .part-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 20px 0 4px;
+    }
+
+    .part-instruction {
+      font-size: 0.93rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    .story-box {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .story-box h3 {
+      text-align: center;
+      color: #92400e;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .story-box p {
+      font-size: 1.03rem;
+      color: #1e293b;
+      text-align: justify;
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .question-card.incorrect {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .q-text {
+      font-weight: 600;
+      font-size: 1.03rem;
+      margin-bottom: 12px;
+    }
+
+    .options-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      padding: 10px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .opt-btn.correct-ans {
+      border-color: var(--success) !important;
+      background: var(--success-bg) !important;
+      color: #14532d !important;
+    }
+
+    .opt-btn.wrong-ans {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: #7f1d1d !important;
+    }
+
+    .marker-oval {
+      width: 22px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.selected .marker-oval {
+      background: #1e40af;
+      border-color: #1e40af;
+    }
+
+    .marker-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.selected .marker-box {
+      background: #1e40af;
+      border-color: #1e40af;
+      color: white;
+    }
+
+    .marker-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.selected .marker-circle {
+      background: #1e40af;
+      border-color: #1e40af;
+      color: white;
+    }
+
+    .feedback-badge {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .question-card.correct .feedback-badge {
+      display: block;
+      color: var(--success);
+    }
+
+    .question-card.incorrect .feedback-badge {
+      display: block;
+      color: var(--danger);
+    }
+
+    .actions-bar {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-reset {
+      background: white;
+      color: var(--text);
+      border: 2px solid #cbd5e1;
+      padding: 14px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+
+    #scoreCard {
+      display: none;
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      margin-top: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      border: 3px solid var(--primary);
+      text-align: center;
+    }
+
+    .score-big {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .breakdown-box {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .breakdown-box h4 {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .breakdown-box p {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Grade 2 English Reviewer & 2nd Term Exam</h1>
+  <p>S.Y. 2026 – 2027 • Reading & Language Interactive Practice Test</p>
+</header>
+
+<div class="container">
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="tabQuiz" onclick="switchMode('quiz')">📝 2nd Term Exam (Automatic Checker)</button>
+    <button class="mode-btn" id="tabReviewer" onclick="switchMode('reviewer')">📖 English Reviewer Notes</button>
+  </div>
+
+  <!-- REVIEWER SECTION -->
+  <div id="reviewerSection" class="hidden">
+    <div class="reviewer-card">
+      <h2>📘 I. Reading Pointers</h2>
+      <div class="topic-box">
+        <h3>1. Noting Details</h3>
+        <ul>
+          <li><strong>Details</strong> are small pieces of information in a story that tell <strong>who</strong>, <strong>where</strong>, <strong>when</strong>, <strong>what</strong>, and <strong>why</strong> something happened.</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>2. Summarization</h3>
+        <ul>
+          <li>A <strong>summary</strong> is a short retelling of the story in your own words. It tells only the <strong>most important events</strong> (beginning, middle, and ending).</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>3. Informational Text</h3>
+        <ul>
+          <li><strong>Informational text</strong> gives <strong>true facts and real information</strong> about animals, people, places, or science (not make-believe stories).</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>4. Time-order & Procedural Text</h3>
+        <ul>
+          <li><strong>Procedural text</strong> tells <strong>how to do or make something</strong> step by step.</li>
+          <li><strong>Time-order words:</strong> <em>First</em> (beginning), <em>Next / Then / After that</em> (middle), <em>Finally / Lastly</em> (ending).</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>5. Proper Intonation</h3>
+        <ul>
+          <li><strong>RISING Intonation (↗):</strong> The voice goes <strong>up</strong> at the end. Used in <strong>Yes/No questions</strong> (e.g., <em>Are you coming to my birthday party?</em>).</li>
+          <li><strong>FALLING Intonation (↘):</strong> The voice goes <strong>down</strong> at the end. Used in <strong>statements</strong>, <strong>commands</strong>, and <strong>Wh- questions</strong> (e.g., <em>What is your favorite color?</em>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="reviewer-card lang">
+      <h2>🟣 II. Language Pointers</h2>
+      <div class="topic-box">
+        <h3>1. High-Frequency Words</h3>
+        <ul>
+          <li>Common words we often read and use to complete sentences (e.g., <em>wash, sing, because, write, five, pull, always, before, their, would</em>).</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>2. Subject and Predicate</h3>
+        <ul>
+          <li><strong>Subject:</strong> Tells <strong>who</strong> or <strong>what</strong> the sentence is about.</li>
+          <li><strong>Predicate:</strong> Tells <strong>what the subject does or is</strong> (starts with the verb).</li>
+        </ul>
+      </div>
+      <div class="topic-box">
+        <h3>3. Imperative and Exclamatory Sentences</h3>
+        <ul>
+          <li><strong>Imperative Sentence (Command/Request):</strong> The subject is the understood <strong>(You)</strong>. Example: <em>"Close the classroom door quietly."</em> → Subject: <strong>(You)</strong> | Predicate: <em>close the classroom door quietly</em>.</li>
+          <li><strong>Exclamatory Sentence:</strong> Shows strong feeling and ends with an exclamation point (<strong>!</strong>). Example: <em>"The colorful balloons floated up into the sky!"</em> → Subject: <strong>The colorful balloons</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div id="quizSection">
+    <div class="student-bar">
+      <label>
+        👤 Name:
+        <input type="text" id="studentName" placeholder="Write your full name here..." />
+      </label>
+      <div class="progress-pill" id="progressPill">Answered: 0 / 29</div>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="actions-bar">
+      <button class="btn-check" onclick="checkAllAnswers()">✅ Check My Answers</button>
+      <button class="btn-reset" onclick="resetQuiz()">🔄 Reset Exam</button>
+    </div>
+
+    <div id="scoreCard">
+      <h2 id="resultGreeting">Great Job!</h2>
+      <div class="score-big" id="totalScoreDisplay">0 / 29</div>
+      <p id="percentDisplay" style="font-weight:700; color:#475569;"></p>
+      <div class="breakdown-grid" id="breakdownGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const quizSections = [
+    {
+      id: "r_a",
+      category: "reading",
+      sectionHeader: "I. Reading",
+      partTitle: "A. Reading Comprehension, Summarization & Informational Text",
+      instruction: "Read and understand the story then answer the questions that follow. Choose the letter of your answer.",
+      story: {
+        title: "A Busy Saturday Morning",
+        text: "Every Saturday morning, Mia and her younger brother Leo help their parents at home. First, Mia sweeps the living room floor while Leo puts their toys back into the toy box. Next, they go to the backyard to water the colorful flowers and vegetable plants. After finishing their chores, Mother serves them warm pandesal and sweet mango slices for snacks. Mia and Leo feel proud because they helped make their home clean and neat."
+      },
+      styleType: "letter",
+      items: [
+        {
+          q: "1. Which sentence best summarizes the story?",
+          options: [
+            { key: "A", text: "Mia and Leo eat warm pandesal and sweet mango slices every morning." },
+            { key: "B", text: "Mia and Leo help clean their home and water plants on Saturday morning before enjoying snacks from Mother." },
+            { key: "C", text: "Leo puts all the toys into the toy box while Mia waters the flowers alone." }
+          ],
+          answer: "B"
+        },
+        {
+          q: "2. Who are the two children in the story?",
+          options: [
+            { key: "A", text: "Ana and Ben" },
+            { key: "B", text: "Mia and Leo" },
+            { key: "C", text: "Mother and Father" }
+          ],
+          answer: "B"
+        },
+        {
+          q: "3. What do Mia and Leo do right after they put away the toys and sweep the floor?",
+          options: [
+            { key: "A", text: "They water the flowers and vegetable plants in the backyard." },
+            { key: "B", text: "They eat warm pandesal and mango slices." },
+            { key: "C", text: "They go to sleep in their bedroom." }
+          ],
+          answer: "A"
+        },
+        {
+          q: "4. Why do Mia and Leo feel proud at the end of the story?",
+          options: [
+            { key: "A", text: "Because they bought new toys." },
+            { key: "B", text: "Because they finished their homework early." },
+            { key: "C", text: "Because they helped make their home clean and neat." }
+          ],
+          answer: "C"
+        },
+        {
+          q: "5. What kind of text gives true facts and real information about animals, places, or science?",
+          options: [
+            { key: "A", text: "Informational text" },
+            { key: "B", text: "Fairy tale" },
+            { key: "C", text: "Poem" }
+          ],
+          answer: "A"
+        },
+        {
+          q: "6. Which of the following is an example of an informational text?",
+          options: [
+            { key: "A", text: "A story about a talking dragon that flies to the moon" },
+            { key: "B", text: "A book that tells real facts about how butterflies grow" },
+            { key: "C", text: "A make-believe story about a magic pencil" }
+          ],
+          answer: "B"
+        }
+      ]
+    },
+    {
+      id: "r_b",
+      category: "reading",
+      partTitle: "B. Time-Order & Procedural Text",
+      instruction: "Shade the oval of the correct answer.",
+      styleType: "oval",
+      items: [
+        {
+          q: "1. Which word tells what happens at the beginning of a procedural text?",
+          options: [
+            { key: "Finally", text: "Finally" },
+            { key: "First", text: "First" },
+            { key: "Next", text: "Next" }
+          ],
+          answer: "First"
+        },
+        {
+          q: "2. Which word is used to show the very last step in a procedural text?",
+          options: [
+            { key: "Then", text: "Then" },
+            { key: "First", text: "First" },
+            { key: "Finally", text: "Finally" }
+          ],
+          answer: "Finally"
+        },
+        {
+          q: "3. What is the main purpose of a procedural text?",
+          options: [
+            { key: "joke", text: "To tell a funny joke" },
+            { key: "directions", text: "To give step-by-step directions on how to do or make something" },
+            { key: "monster", text: "To describe a make-believe monster" }
+          ],
+          answer: "directions"
+        },
+        {
+          q: "4. Look at the steps for washing hands: \"First, wet your hands with clean water. ________, put soap on your hands and rub them together. Finally, rinse with water and dry with a clean towel.\" Which time-order word best completes Step 2?",
+          options: [
+            { key: "Next", text: "Next" },
+            { key: "Lastly", text: "Lastly" },
+            { key: "First", text: "First" }
+          ],
+          answer: "Next"
+        },
+        {
+          q: "5. Which of the following is an example of a procedural text?",
+          options: [
+            { key: "recipe", text: "A recipe for making a peanut butter sandwich" },
+            { key: "card", text: "A birthday invitation card" },
+            { key: "song", text: "A song about a little star" }
+          ],
+          answer: "recipe"
+        }
+      ]
+    },
+    {
+      id: "r_c",
+      category: "reading",
+      partTitle: "C. Proper Intonation",
+      instruction: "Identify the intonation of each sentence. Choose RISING if the voice goes up and FALLING if it goes down at the end of each sentence.",
+      styleType: "intonation",
+      items: [
+        {
+          q: "1. Are you coming to my birthday party?",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "RISING"
+        },
+        {
+          q: "2. My new puppy loves to play in the garden.",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "FALLING"
+        },
+        {
+          q: "3. Did you finish your English homework?",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "RISING"
+        },
+        {
+          q: "4. What is your favorite color?",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "FALLING"
+        },
+        {
+          q: "5. Can you help me carry these books?",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "RISING"
+        },
+        {
+          q: "6. Please line up quietly outside the library.",
+          options: [
+            { key: "RISING", text: "↗ RISING" },
+            { key: "FALLING", text: "↘ FALLING" }
+          ],
+          answer: "FALLING"
+        }
+      ]
+    },
+    {
+      id: "l_a",
+      category: "language",
+      sectionHeader: "II. Language",
+      partTitle: "A. High-Frequency Words",
+      instruction: "Put a check mark (✓) in the box beside the correct answer.",
+      styleType: "checkbox",
+      items: [
+        {
+          q: "1. Which word completes the sentence? \"We must ________ our hands with soap and water before eating.\"",
+          options: [
+            { key: "write", text: "write" },
+            { key: "wash", text: "wash" },
+            { key: "sleep", text: "sleep" }
+          ],
+          answer: "wash"
+        },
+        {
+          q: "2. Which word completes the sentence? \"The children ________ a happy birthday song for their teacher.\"",
+          options: [
+            { key: "sing", text: "sing" },
+            { key: "cold", text: "cold" },
+            { key: "fast", text: "fast" }
+          ],
+          answer: "sing"
+        },
+        {
+          q: "3. Which word completes the sentence? \"I brought an umbrella ________ it looks like it is going to rain.\"",
+          options: [
+            { key: "around", text: "around" },
+            { key: "because", text: "because" },
+            { key: "before", text: "before" }
+          ],
+          answer: "because"
+        },
+        {
+          q: "4. Which word completes the sentence? \"The grade two pupils ________ their names neatly on their test papers.\"",
+          options: [
+            { key: "write", text: "write" },
+            { key: "pull", text: "pull" },
+            { key: "jump", text: "jump" }
+          ],
+          answer: "write"
+        },
+        {
+          q: "5. Which word completes the sentence? \"Mother bought ________ fresh apples at the fruit stand.\"",
+          options: [
+            { key: "five", text: "five" },
+            { key: "off", text: "off" },
+            { key: "does", text: "does" }
+          ],
+          answer: "five"
+        },
+        {
+          q: "6. Which word completes the sentence? \"Please ________ the heavy door gently so it will not slam.\"",
+          options: [
+            { key: "pull", text: "pull" },
+            { key: "sing", text: "sing" },
+            { key: "sleep", text: "sleep" }
+          ],
+          answer: "pull"
+        }
+      ]
+    },
+    {
+      id: "l_b",
+      category: "language",
+      partTitle: "B. Subject and Predicate (Imperative & Exclamatory Sentences)",
+      instruction: "Circle the letter of the correct answer.",
+      styleType: "letter",
+      items: [
+        {
+          q: "1. What is the subject in the sentence, \"Close the classroom door quietly.\"?",
+          options: [
+            { key: "A", text: "classroom door" },
+            { key: "B", text: "(You)" },
+            { key: "C", text: "quietly" }
+          ],
+          answer: "B"
+        },
+        {
+          q: "2. What is the predicate in the sentence, \"Please pass your papers to the front.\"?",
+          options: [
+            { key: "A", text: "(You)" },
+            { key: "B", text: "papers" },
+            { key: "C", text: "please pass your papers to the front" }
+          ],
+          answer: "C"
+        },
+        {
+          q: "3. What is the subject in the sentence, \"The colorful balloons floated up into the sky!\"?",
+          options: [
+            { key: "A", text: "The colorful balloons" },
+            { key: "B", text: "floated up into the sky" },
+            { key: "C", text: "into the sky" }
+          ],
+          answer: "A"
+        },
+        {
+          q: "4. What is the predicate in the sentence, \"Our school team won the championship game!\"?",
+          options: [
+            { key: "A", text: "Our school team" },
+            { key: "B", text: "won the championship game" },
+            { key: "C", text: "championship game" }
+          ],
+          answer: "B"
+        },
+        {
+          q: "5. What is the subject in the imperative sentence, \"Put your dirty clothes in the laundry basket.\"?",
+          options: [
+            { key: "A", text: "dirty clothes" },
+            { key: "B", text: "laundry basket" },
+            { key: "C", text: "(You)" }
+          ],
+          answer: "C"
+        },
+        {
+          q: "6. Which part of the sentence tells who or what the sentence is about?",
+          options: [
+            { key: "A", text: "Subject" },
+            { key: "B", text: "Predicate" },
+            { key: "C", text: "Intonation" }
+          ],
+          answer: "A"
+        }
+      ]
+    }
+  ];
+
+  const userAnswers = {};
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    quizSections.forEach(sec => {
+      if (sec.sectionHeader) {
+        const sh = document.createElement('div');
+        sh.className = 'section-header';
+        sh.textContent = sec.sectionHeader;
+        container.appendChild(sh);
+      }
+
+      const pt = document.createElement('div');
+      pt.className = 'part-title';
+      pt.textContent = sec.partTitle;
+      container.appendChild(pt);
+
+      const pi = document.createElement('div');
+      pi.className = 'part-instruction';
+      pi.textContent = sec.instruction;
+      container.appendChild(pi);
+
+      if (sec.story) {
+        const sb = document.createElement('div');
+        sb.className = 'story-box';
+        sb.innerHTML = `<h3>📖 ${sec.story.title}</h3><p>${sec.story.text}</p>`;
+        container.appendChild(sb);
+      }
+
+      sec.items.forEach((item, idx) => {
+        const qKey = `${sec.id}_${idx}`;
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `card_${qKey}`;
+
+        const qText = document.createElement('div');
+        qText.className = 'q-text';
+        qText.textContent = item.q;
+        card.appendChild(qText);
+
+        const optWrap = document.createElement('div');
+        optWrap.className = sec.styleType === 'intonation' ? 'options-row' : 'options-col';
+
+        item.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.dataset.val = opt.key;
+
+          if (sec.styleType === 'letter') {
+            btn.innerHTML = `<span class="marker-circle">${opt.key}</span><span>${opt.text}</span>`;
+          } else if (sec.styleType === 'oval') {
+            btn.innerHTML = `<span class="marker-oval"></span><span>${opt.text}</span>`;
+          } else if (sec.styleType === 'checkbox') {
+            btn.innerHTML = `<span class="marker-box"></span><span>${opt.text}</span>`;
+          } else {
+            btn.textContent = opt.text;
+          }
+
+          btn.addEventListener('click', () => {
+            userAnswers[qKey] = opt.key;
+            card.classList.remove('correct', 'incorrect');
+            optWrap.querySelectorAll('.opt-btn').forEach(b => {
+              b.classList.remove('selected', 'correct-ans', 'wrong-ans');
+              const box = b.querySelector('.marker-box');
+              if (box) box.textContent = '';
+            });
+            btn.classList.add('selected');
+            const activeBox = btn.querySelector('.marker-box');
+            if (activeBox) activeBox.textContent = '✓';
+            document.getElementById(`fb_${qKey}`).style.display = 'none';
+            updateProgress();
+          });
+
+          optWrap.appendChild(btn);
+        });
+
+        card.appendChild(optWrap);
+
+        const fb = document.createElement('div');
+        fb.className = 'feedback-badge';
+        fb.id = `fb_${qKey}`;
+        card.appendChild(fb);
+
+        container.appendChild(card);
+      });
+    });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let total = 0;
+    let answered = 0;
+    quizSections.forEach(sec => {
+      sec.items.forEach((_, idx) => {
+        total++;
+        if (userAnswers[`${sec.id}_${idx}`]) answered++;
+      });
+    });
+    document.getElementById('progressPill').textContent = `Answered: ${answered} / ${total}`;
+  }
+
+  function switchMode(mode) {
+    const rev = document.getElementById('reviewerSection');
+    const quiz = document.getElementById('quizSection');
+    const tRev = document.getElementById('tabReviewer');
+    const tQuiz = document.getElementById('tabQuiz');
+
+    if (mode === 'reviewer') {
+      rev.classList.remove('hidden');
+      quiz.classList.add('hidden');
+      tRev.classList.add('active');
+      tQuiz.classList.remove('active');
+    } else {
+      rev.classList.add('hidden');
+      quiz.classList.remove('hidden');
+      tQuiz.classList.add('active');
+      tRev.classList.remove('active');
+    }
+  }
+
+  function checkAllAnswers() {
+    let totalScore = 0;
+    let totalItems = 0;
+    let readingScore = 0, readingTotal = 0;
+    let langScore = 0, langTotal = 0;
+
+    quizSections.forEach(sec => {
+      sec.items.forEach((item, idx) => {
+        const qKey = `${sec.id}_${idx}`;
+        const userAns = userAnswers[qKey];
+        const isCorrect = userAns === item.answer;
+
+        totalItems++;
+        if (sec.category === 'reading') {
+          readingTotal++;
+          if (isCorrect) readingScore++;
+        } else {
+          langTotal++;
+          if (isCorrect) langScore++;
+        }
+
+        if (isCorrect) totalScore++;
+
+        const card = document.getElementById(`card_${qKey}`);
+        const fb = document.getElementById(`fb_${qKey}`);
+
+        card.classList.remove('correct', 'incorrect');
+        card.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+        card.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.classList.remove('correct-ans', 'wrong-ans');
+          if (btn.dataset.val === item.answer) {
+            btn.classList.add('correct-ans');
+          } else if (btn.dataset.val === userAns && !isCorrect) {
+            btn.classList.add('wrong-ans');
+          }
+        });
+
+        const correctObj = item.options.find(o => o.key === item.answer);
+        const correctLabel = sec.styleType === 'letter'
+          ? `${correctObj.key}. ${correctObj.text}`
+          : correctObj.text;
+
+        fb.style.display = 'block';
+        if (isCorrect) {
+          fb.textContent = '✓ Correct!';
+        } else {
+          fb.textContent = userAns
+            ? `✕ Incorrect. Correct answer: ${correctLabel}`
+            : `⚠️ No answer selected. Correct answer: ${correctLabel}`;
+        }
+      });
+    });
+
+    const studentName = document.getElementById('studentName').value.trim();
+    const pct = Math.round((totalScore / totalItems) * 100);
+
+    let greeting = studentName ? `Great job, ${studentName}!` : 'Here is your Exam Score!';
+    if (pct === 100) greeting = `🏆 Amazing${studentName ? ', ' + studentName : ''}! Perfect Score!`;
+    else if (pct >= 80) greeting = `🌟 Excellent work${studentName ? ', ' + studentName : ''}!`;
+    else if (pct >= 60) greeting = `👍 Good job${studentName ? ', ' + studentName : ''}! Keep practicing!`;
+    else greeting = `💪 Nice try${studentName ? ', ' + studentName : ''}! Review the notes and try again!`;
+
+    document.getElementById('resultGreeting').textContent = greeting;
+    document.getElementById('totalScoreDisplay').textContent = `${totalScore} / ${totalItems}`;
+    document.getElementById('percentDisplay').textContent = `Percentage: ${pct}%`;
+
+    document.getElementById('breakdownGrid').innerHTML = `
+      <div class="breakdown-box">
+        <h4>I. Reading</h4>
+        <p>${readingScore} / ${readingTotal}</p>
+      </div>
+      <div class="breakdown-box">
+        <h4>II. Language</h4>
+        <p>${langScore} / ${langTotal}</p>
+      </div>
+    `;
+
+    const scoreCard = document.getElementById('scoreCard');
+    scoreCard.style.display = 'block';
+    scoreCard.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetQuiz() {
+    Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+    document.getElementById('scoreCard').style.display = 'none';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  renderQuiz();
+</script>
+
+</body>
+</html>
